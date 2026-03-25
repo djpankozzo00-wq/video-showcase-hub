@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ExternalLink, Play } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo-comandafacil.jpg";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -11,15 +10,12 @@ const Index = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchVideo = async () => {
-      const { data } = await supabase
-        .from("site_settings")
-        .select("value")
-        .eq("key", "video_url")
-        .maybeSingle();
-      if (data) setVideoUrl(data.value);
-    };
-    fetchVideo();
+    fetch("/api/settings/video_url")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.value) setVideoUrl(data.value);
+      })
+      .catch(console.error);
   }, []);
 
   return (

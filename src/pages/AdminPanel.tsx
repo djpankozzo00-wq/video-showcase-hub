@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 
 const ADMIN_PASSWORD = "031";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -17,12 +16,9 @@ const AdminPanel = () => {
   const navigate = useNavigate();
 
   const fetchCurrentVideo = async () => {
-    const { data } = await supabase
-      .from("site_settings")
-      .select("value")
-      .eq("key", "video_url")
-      .maybeSingle();
-    if (data) setCurrentVideoUrl(data.value);
+    const res = await fetch("/api/settings/video_url");
+    const data = await res.json();
+    if (data.value) setCurrentVideoUrl(data.value);
   };
 
   useEffect(() => {
@@ -47,25 +43,18 @@ const AdminPanel = () => {
     setUploadSuccess(false);
 
     try {
-      const fileName = `video-${Date.now()}.${file.name.split(".").pop()}`;
+      const formData = new FormData();
+      formData.append("video", file);
 
-      const { error: uploadError } = await supabase.storage
-        .from("videos")
-        .upload(fileName, file, { upsert: true });
+      const res = await fetch("/api/upload-video", {
+        method: "POST",
+        body: formData,
+      });
 
-      if (uploadError) throw uploadError;
+      if (!res.ok) throw new Error("Upload failed");
 
-      const { data: urlData } = supabase.storage
-        .from("videos")
-        .getPublicUrl(fileName);
-
-      const publicUrl = urlData.publicUrl;
-
-      await supabase
-        .from("site_settings")
-        .upsert({ key: "video_url", value: publicUrl }, { onConflict: "key" });
-
-      setCurrentVideoUrl(publicUrl);
+      const data = await res.json();
+      setCurrentVideoUrl(data.url);
       setUploadSuccess(true);
       setTimeout(() => setUploadSuccess(false), 3000);
     } catch (err) {
