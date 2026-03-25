@@ -1,23 +1,33 @@
-import { useState, useEffect } from "react";
-import { Lock, Save, ExternalLink, ArrowLeft, CheckCircle } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const ADMIN_PASSWORD = "031";
-const STORAGE_KEY = "comandafacil_video_url";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 
 const AdminPanel = () => {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [currentVideoUrl, setCurrentVideoUrl] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
+  const fetchCurrentVideo = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "video_url")
+      .maybeSingle();
+    if (data) setCurrentVideoUrl(data.value);
+  };
+
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) setVideoUrl(stored);
-  }, []);
+    if (authenticated) fetchCurrentVideo();
+  }, [authenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,10 +39,42 @@ const AdminPanel = () => {
     }
   };
 
-  const handleSave = () => {
-    localStorage.setItem(STORAGE_KEY, videoUrl);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setUploadSuccess(false);
+
+    try {
+      const fileName = `video-${Date.now()}.${file.name.split(".").pop()}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("videos")
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("videos")
+        .getPublicUrl(fileName);
+
+      const publicUrl = urlData.publicUrl;
+
+      await supabase
+        .from("site_settings")
+        .upsert({ key: "video_url", value: publicUrl }, { onConflict: "key" });
+
+      setCurrentVideoUrl(publicUrl);
+      setUploadSuccess(true);
+      setTimeout(() => setUploadSuccess(false), 3000);
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Erro ao enviar o vídeo. Tente novamente.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   if (!authenticated) {
@@ -96,39 +138,47 @@ const AdminPanel = () => {
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-foreground">Painel Admin</h1>
           <p className="text-muted-foreground text-sm">
-            Gerencie o vídeo exibido na página principal.
+            Faça upload do vídeo que será exibido na página principal.
           </p>
         </div>
 
-        {/* Video URL */}
+        {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <label className="text-sm font-medium text-foreground block">
-            URL do vídeo (YouTube Embed)
+            Upload do vídeo
           </label>
           <p className="text-xs text-muted-foreground">
-            Cole a URL de embed do YouTube. Ex: https://www.youtube.com/embed/XXXXX
+            Selecione um vídeo do seu celular (MP4, MOV, WebM). Máximo 50MB.
           </p>
+
           <input
-            type="url"
-            value={videoUrl}
-            onChange={(e) => setVideoUrl(e.target.value)}
-            placeholder="https://www.youtube.com/embed/..."
-            className="w-full px-4 py-3 rounded-lg bg-secondary text-foreground border border-border focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground text-sm"
+            ref={fileInputRef}
+            type="file"
+            accept="video/*"
+            onChange={handleUpload}
+            className="hidden"
+            id="video-upload"
           />
 
           <button
-            onClick={handleSave}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm disabled:opacity-50"
           >
-            {saved ? (
+            {uploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Enviando...
+              </>
+            ) : uploadSuccess ? (
               <>
                 <CheckCircle className="w-4 h-4" />
-                Salvo!
+                Vídeo salvo!
               </>
             ) : (
               <>
-                <Save className="w-4 h-4" />
-                Salvar vídeo
+                <Upload className="w-4 h-4" />
+                Escolher vídeo
               </>
             )}
           </button>
@@ -154,16 +204,14 @@ const AdminPanel = () => {
         </div>
 
         {/* Preview */}
-        {videoUrl && (
+        {currentVideoUrl && (
           <div className="space-y-3">
-            <h2 className="text-sm font-medium text-foreground">Preview do vídeo</h2>
-            <div className="aspect-video rounded-xl overflow-hidden border border-border">
-              <iframe
-                src={videoUrl}
-                title="Preview"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full"
+            <h2 className="text-sm font-medium text-foreground">Vídeo atual</h2>
+            <div className="aspect-video rounded-xl overflow-hidden border border-border bg-secondary">
+              <video
+                src={currentVideoUrl}
+                controls
+                className="w-full h-full object-contain"
               />
             </div>
           </div>
