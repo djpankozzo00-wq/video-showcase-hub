@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { ExternalLink, Play } from "lucide-react";
 import logo from "@/assets/logo-comandafacil.jpg";
 
@@ -8,6 +9,7 @@ const DEFAULT_VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ";
 
 const Index = () => {
   const [videoUrl, setVideoUrl] = useState(DEFAULT_VIDEO);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -74,8 +76,13 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="py-6 px-6 text-center text-muted-foreground text-sm border-t border-border">
+      <footer className="py-6 px-6 text-center text-muted-foreground text-sm border-t border-border relative">
         © {new Date().getFullYear()} ComandaFácil. Todos os direitos reservados.
+        <button
+          onClick={() => navigate("/admin")}
+          className="absolute bottom-2 right-3 w-3 h-3 rounded-full opacity-[0.08] hover:opacity-20 bg-muted-foreground transition-opacity cursor-default"
+          aria-hidden="true"
+        />
       </footer>
     </div>
   );
