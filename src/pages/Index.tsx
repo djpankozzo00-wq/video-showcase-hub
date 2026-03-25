@@ -19,15 +19,6 @@ const Index = () => {
               Comanda<span className="text-primary">Fácil</span>
             </span>
           </div>
-          <a
-            href={REDIRECT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-semibold bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:brightness-110 transition-all"
-          >
-            Acessar plataforma
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
         </div>
       </header>
 
@@ -74,7 +65,7 @@ const Index = () => {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-10 py-4 rounded-xl font-bold text-lg hover:brightness-110 transition-all shadow-lg"
         >
-          Acessar o site
+          Acessar plataforma
           <ExternalLink className="w-5 h-5" />
         </a>
       </section>
@@ -90,14 +81,6 @@ const Index = () => {
           <p className="text-muted-foreground text-sm text-center">
             © {new Date().getFullYear()} ComandaFácil. Todos os direitos reservados.
           </p>
-          <a
-            href={REDIRECT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-muted-foreground hover:text-primary transition-colors"
-          >
-            Acessar plataforma →
-          </a>
         </div>
         <button
           onClick={() => navigate("/admin")}
