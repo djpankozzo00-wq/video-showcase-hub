@@ -1,16 +1,75 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { ExternalLink, Play } from "lucide-react";
+import logo from "@/assets/logo-comandafacil.jpg";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+const VIDEO_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ";
+const REDIRECT_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <header className="w-full py-6 px-6 md:px-12 flex items-center justify-between border-b border-border">
+        <div className="flex items-center gap-3">
+          <img src={logo} alt="ComandaFácil" className="h-10 rounded-lg" />
+        </div>
+        <a
+          href={REDIRECT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+        >
+          Saiba mais
+        </a>
+      </header>
+
+      {/* Main */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 md:py-24">
+        <div className="max-w-4xl w-full space-y-10">
+          {/* Title */}
+          <div className="text-center space-y-4">
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
+              Conheça o <span className="text-primary">ComandaFácil</span>
+            </h1>
+            <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
+              Assista ao vídeo e descubra como simplificar a gestão de comandas do seu restaurante.
+            </p>
+          </div>
+
+          {/* Video */}
+          <div className="relative rounded-xl overflow-hidden border border-border animate-pulse-glow">
+            <div className="aspect-video">
+              <iframe
+                src={VIDEO_URL}
+                title="Apresentação ComandaFácil"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+
+          {/* CTA */}
+          <div className="flex justify-center">
+            <a
+              href={REDIRECT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold text-base md:text-lg hover:brightness-110 transition-all glow-primary hover:glow-primary-intense"
+            >
+              <Play className="w-5 h-5" />
+              Acessar o site
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-6 px-6 text-center text-muted-foreground text-sm border-t border-border">
+        © {new Date().getFullYear()} ComandaFácil. Todos os direitos reservados.
+      </footer>
     </div>
   );
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
