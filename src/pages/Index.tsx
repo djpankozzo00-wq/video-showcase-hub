@@ -1,13 +1,10 @@
 
-import { useNavigate } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
-  const navigate = useNavigate();
-
   return (
     <div className="min-h-screen bg-background flex flex-col">
 
@@ -82,11 +79,6 @@ const Index = () => {
             © {new Date().getFullYear()} ComandaFácil. Todos os direitos reservados.
           </p>
         </div>
-        <button
-          onClick={() => navigate("/admin")}
-          className="absolute bottom-3 right-4 w-3 h-3 rounded-full opacity-[0.06] hover:opacity-15 bg-muted-foreground transition-opacity cursor-default"
-          aria-hidden="true"
-        />
       </footer>
     </div>
   );
