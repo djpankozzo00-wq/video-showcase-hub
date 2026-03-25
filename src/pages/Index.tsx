@@ -9,6 +9,8 @@ const DEFAULT_VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ";
 
 const Index = () => {
   const [videoUrl, setVideoUrl] = useState(DEFAULT_VIDEO);
+  const navigate = useNavigate();
+  const [videoUrl, setVideoUrl] = useState(DEFAULT_VIDEO);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
