@@ -1,10 +1,19 @@
+import { useState, useEffect } from "react";
 import { ExternalLink, Play } from "lucide-react";
 import logo from "@/assets/logo-comandafacil.jpg";
 
-const VIDEO_URL = "https://www.youtube.com/embed/dQw4w9WgXcQ";
-const REDIRECT_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+const STORAGE_KEY = "comandafacil_video_url";
+const REDIRECT_URL = "https://comandafacilx.netlify.app/";
+const DEFAULT_VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ";
 
 const Index = () => {
+  const [videoUrl, setVideoUrl] = useState(DEFAULT_VIDEO);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) setVideoUrl(stored);
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
@@ -39,7 +48,7 @@ const Index = () => {
           <div className="relative rounded-xl overflow-hidden border border-border animate-pulse-glow">
             <div className="aspect-video">
               <iframe
-                src={VIDEO_URL}
+                src={videoUrl}
                 title="Apresentação ComandaFácil"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
