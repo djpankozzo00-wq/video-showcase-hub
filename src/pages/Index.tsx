@@ -111,6 +111,7 @@ const Index = () => {
                   src={videoUrl}
                   controls
                   controlsList="nodownload"
+                  onContextMenu={(e) => e.preventDefault()}
                   className="w-full h-full object-contain bg-background"
                 />
               </div>
