@@ -27,7 +27,7 @@ const Index = () => {
         <div className="relative max-w-6xl mx-auto px-6 md:px-10 pt-20 pb-16 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold mb-6 uppercase tracking-widest">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-            Sistema para restaurantes
+            Sistema Pra Estabelecimento
           </div>
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-tight mb-6">
             Gerencie seu estabelecimento<br />
