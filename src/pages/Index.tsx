@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ExternalLink, ArrowRight, Zap, ShieldCheck, BarChart3, Smartphone } from "lucide-react";
-import logo from "@/assets/logo-comandafacil.jpg";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 
@@ -47,8 +46,7 @@ const Index = () => {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={logo} alt="ComandaFácil" className="h-9 w-9 rounded-lg object-cover" />
+          <div className="flex items-center">
             <span className="font-bold text-foreground text-lg tracking-tight">
               Comanda<span className="text-primary">Fácil</span>
             </span>
@@ -184,8 +182,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="border-t border-border py-10 relative">
         <div className="max-w-6xl mx-auto px-6 md:px-10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <img src={logo} alt="ComandaFácil" className="h-7 w-7 rounded-md object-cover" />
+          <div className="flex items-center">
             <span className="font-semibold text-sm text-foreground">
               Comanda<span className="text-primary">Fácil</span>
             </span>
