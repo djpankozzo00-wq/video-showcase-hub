@@ -25,7 +25,10 @@ const storage = multer.diskStorage({
     cb(null, `video-${Date.now()}${ext}`);
   },
 });
-const upload = multer({ storage });
+const upload = multer({
+  storage,
+  limits: { fileSize: 500 * 1024 * 1024 },
+});
 
 app.get("/api/settings/:key", async (req, res) => {
   try {
@@ -42,7 +45,15 @@ app.get("/api/settings/:key", async (req, res) => {
   }
 });
 
-app.post("/api/upload-video", upload.single("video"), async (req, res) => {
+app.post("/api/upload-video", (req, res, next) => {
+  upload.single("video")(req, res, (err) => {
+    if (err) {
+      console.error("Multer error:", err);
+      return res.status(400).json({ error: err.message || "Upload failed" });
+    }
+    next();
+  });
+}, async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
   const videoUrl = `/uploads/${req.file.filename}`;

@@ -14,6 +14,13 @@ export default defineConfig({
       "/api": {
         target: "http://localhost:3000",
         changeOrigin: true,
+        proxyTimeout: 300000,
+        timeout: 300000,
+        configure: (proxy) => {
+          proxy.on("error", (err) => {
+            console.error("Proxy error:", err);
+          });
+        },
       },
       "/uploads": {
         target: "http://localhost:3000",
