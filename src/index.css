@@ -2,27 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 @layer base {
   :root {
     --background: 0 0% 4%;
     --foreground: 0 0% 96%;
 
-    --card: 0 0% 8%;
+    --card: 0 0% 7%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 0 0% 8%;
+    --popover: 0 0% 7%;
     --popover-foreground: 0 0% 96%;
 
     --primary: 4 82% 52%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 20% 14%;
+    --secondary: 220 20% 13%;
     --secondary-foreground: 0 0% 96%;
 
-    --muted: 220 12% 16%;
-    --muted-foreground: 220 10% 58%;
+    --muted: 220 12% 15%;
+    --muted-foreground: 220 8% 55%;
 
     --accent: 4 82% 52%;
     --accent-foreground: 0 0% 100%;
@@ -30,8 +30,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 12% 18%;
-    --input: 220 12% 18%;
+    --border: 220 12% 16%;
+    --input: 220 12% 16%;
     --ring: 4 82% 52%;
 
     --radius: 0.75rem;
@@ -40,7 +40,7 @@
     --font-body: 'Plus Jakarta Sans', sans-serif;
 
     --glow-primary: 0 0 60px hsl(4 82% 52% / 0.3);
-    --glow-primary-intense: 0 0 100px hsl(4 82% 52% / 0.4);
+    --glow-primary-intense: 0 0 100px hsl(4 82% 52% / 0.45);
   }
 }
 
@@ -49,13 +49,18 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     font-family: var(--font-body);
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
   }
 }
 
@@ -65,5 +70,8 @@
   }
   .glow-primary-intense {
     box-shadow: var(--glow-primary-intense);
+  }
+  .text-balance {
+    text-wrap: balance;
   }
 }
