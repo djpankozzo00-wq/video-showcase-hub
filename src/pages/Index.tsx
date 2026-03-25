@@ -1,19 +1,25 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ExternalLink, Play } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo-comandafacil.jpg";
 
-const STORAGE_KEY = "comandafacil_video_url";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
-const DEFAULT_VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ";
 
 const Index = () => {
-  const [videoUrl, setVideoUrl] = useState(DEFAULT_VIDEO);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) setVideoUrl(stored);
+    const fetchVideo = async () => {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "video_url")
+        .maybeSingle();
+      if (data) setVideoUrl(data.value);
+    };
+    fetchVideo();
   }, []);
 
   return (
@@ -47,17 +53,21 @@ const Index = () => {
           </div>
 
           {/* Video */}
-          <div className="relative rounded-xl overflow-hidden border border-border animate-pulse-glow">
-            <div className="aspect-video">
-              <iframe
-                src={videoUrl}
-                title="Apresentação ComandaFácil"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full"
-              />
+          {videoUrl ? (
+            <div className="relative rounded-xl overflow-hidden border border-border animate-pulse-glow">
+              <div className="aspect-video">
+                <video
+                  src={videoUrl}
+                  controls
+                  className="w-full h-full object-contain bg-background"
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="aspect-video rounded-xl border border-border flex items-center justify-center bg-card">
+              <p className="text-muted-foreground text-sm">Nenhum vídeo disponível ainda.</p>
+            </div>
+          )}
 
           {/* CTA */}
           <div className="flex justify-center">
