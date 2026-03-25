@@ -33,7 +33,7 @@ const Index = () => {
             Sistema para restaurantes
           </div>
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-tight mb-6">
-            Gerencie seu restaurante<br />
+            Gerencie seu estabelecimento<br />
             com <span className="text-primary">muito mais facilidade</span>
           </h1>
           <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
