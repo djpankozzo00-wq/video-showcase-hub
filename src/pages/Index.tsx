@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { ExternalLink, Play } from "lucide-react";
 import logo from "@/assets/logo-comandafacil.jpg";
 
