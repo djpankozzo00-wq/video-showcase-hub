@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+
 import { useNavigate } from "react-router-dom";
 import { ExternalLink, ArrowRight, Zap, ShieldCheck, BarChart3, Smartphone } from "lucide-react";
 
@@ -27,18 +27,10 @@ const features = [
   },
 ];
 
-const Index = () => {
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const navigate = useNavigate();
+const VIDEO_URL = "/uploads/video-demo.mp4";
 
-  useEffect(() => {
-    fetch("/api/settings/video_url")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.value) setVideoUrl(data.value);
-      })
-      .catch(console.error);
-  }, []);
+const Index = () => {
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -104,26 +96,17 @@ const Index = () => {
       <section id="video" className="max-w-5xl mx-auto w-full px-6 md:px-10 pb-20">
         <div className="relative">
           <div className="absolute -inset-1 bg-primary/20 rounded-2xl blur-xl" />
-          {videoUrl ? (
-            <div className="relative rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
-              <div className="aspect-video">
-                <video
-                  src={videoUrl}
-                  controls
-                  controlsList="nodownload"
-                  onContextMenu={(e) => e.preventDefault()}
-                  className="w-full h-full object-contain bg-background"
-                />
-              </div>
+          <div className="relative rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
+            <div className="aspect-video">
+              <video
+                src={VIDEO_URL}
+                controls
+                controlsList="nodownload"
+                onContextMenu={(e) => e.preventDefault()}
+                className="w-full h-full object-contain bg-background"
+              />
             </div>
-          ) : (
-            <div className="relative aspect-video rounded-2xl border border-border flex flex-col items-center justify-center bg-card gap-4">
-              <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <div className="w-0 h-0 border-l-[20px] border-l-primary border-y-[13px] border-y-transparent ml-1" />
-              </div>
-              <p className="text-muted-foreground text-sm">Vídeo em breve</p>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
