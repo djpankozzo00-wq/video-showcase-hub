@@ -110,6 +110,7 @@ const Index = () => {
                 <video
                   src={videoUrl}
                   controls
+                  controlsList="nodownload"
                   className="w-full h-full object-contain bg-background"
                 />
               </div>
