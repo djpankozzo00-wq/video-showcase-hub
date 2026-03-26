@@ -1,7 +1,9 @@
 
 import { ExternalLink } from "lucide-react";
+import QRlogo from "@/assets/QRlogo.png";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
+const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
 const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
@@ -64,6 +66,15 @@ const Index = () => {
         >
           Acessar plataforma
           <ExternalLink className="w-5 h-5" />
+        </a>
+
+        <a
+          href={APK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:scale-105 transition-transform"
+        >
+          <img src={QRlogo} alt="Baixar aplicativo ComandaFácil" className="w-48 h-auto" />
         </a>
       </section>
 
