@@ -73,7 +73,7 @@ const Index = () => {
             Escaneia ou clica pra baixar
           </span>
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-            <path d="M12 4v16m0-16l-6 6m6-6l6 6" stroke="#ff0033" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="#ff0033" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
 
