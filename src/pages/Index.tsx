@@ -76,6 +76,15 @@ const Index = () => {
         >
           <img src={QRlogo} alt="Baixar aplicativo ComandaFácil" className="w-48 h-auto" />
         </a>
+
+        <div className="flex flex-col items-center animate-bounce">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" className="rotate-180">
+            <path d="M12 4v16m0-16l-6 6m6-6l6 6" stroke="#ff0033" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="text-sm font-extrabold uppercase tracking-wider" style={{ color: "#ff0033", textShadow: "0 0 8px #ff0033, 0 0 20px #ff003388" }}>
+            Escaneia ou clica pra baixar
+          </span>
+        </div>
       </section>
 
       {/* Footer */}
