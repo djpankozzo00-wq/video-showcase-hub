@@ -6,23 +6,23 @@
 
 @layer base {
   :root {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 96%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
 
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 96%;
+    --card: 0 0% 97%;
+    --card-foreground: 0 0% 10%;
 
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 0 0% 97%;
+    --popover-foreground: 0 0% 10%;
 
     --primary: 4 82% 52%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 20% 13%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 220 12% 15%;
-    --muted-foreground: 220 8% 55%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 8% 40%;
 
     --accent: 4 82% 52%;
     --accent-foreground: 0 0% 100%;
@@ -30,8 +30,8 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 12% 16%;
-    --input: 220 12% 16%;
+    --border: 220 13% 88%;
+    --input: 220 13% 88%;
     --ring: 4 82% 52%;
 
     --radius: 0.75rem;
@@ -39,8 +39,8 @@
     --font-heading: 'Plus Jakarta Sans', sans-serif;
     --font-body: 'Plus Jakarta Sans', sans-serif;
 
-    --glow-primary: 0 0 60px hsl(4 82% 52% / 0.3);
-    --glow-primary-intense: 0 0 100px hsl(4 82% 52% / 0.45);
+    --glow-primary: 0 0 60px hsl(4 82% 52% / 0.15);
+    --glow-primary-intense: 0 0 100px hsl(4 82% 52% / 0.25);
   }
 }
 
