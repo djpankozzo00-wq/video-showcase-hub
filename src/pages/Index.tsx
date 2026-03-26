@@ -64,7 +64,7 @@ const Index = () => {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-10 py-4 rounded-xl font-bold text-lg hover:brightness-110 transition-all shadow-lg"
         >
-          Acessar plataforma
+          Acessar o site
           <ExternalLink className="w-5 h-5" />
         </a>
 
