@@ -69,7 +69,7 @@ const Index = () => {
         </a>
 
         <div className="flex flex-col items-center animate-bounce">
-          <span className="text-sm font-extrabold uppercase tracking-wider" style={{ color: "#ff0033", textShadow: "0 0 8px #ff0033, 0 0 20px #ff003388" }}>
+          <span className="text-sm font-extrabold uppercase tracking-wider" style={{ color: "#000000", textShadow: "0 0 8px rgba(0,0,0,0.6), 0 0 20px rgba(0,0,0,0.4)" }}>
             Escaneia ou clica pra baixar
           </span>
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
