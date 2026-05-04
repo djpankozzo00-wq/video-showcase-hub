@@ -1,12 +1,34 @@
 
+import { useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
+import { supabase } from "@/integrations/supabase/client";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
 const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
+  useEffect(() => {
+    const SESSION_KEY = "site_visit_session";
+    const LAST_VISIT_KEY = "site_visit_last";
+    const now = Date.now();
+    let sessionId = sessionStorage.getItem(SESSION_KEY);
+    const last = Number(localStorage.getItem(LAST_VISIT_KEY) || 0);
+    // Considera nova visita se nova sessão OU passou mais de 30 minutos
+    if (!sessionId || now - last > 30 * 60 * 1000) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem(SESSION_KEY, sessionId);
+      localStorage.setItem(LAST_VISIT_KEY, String(now));
+      supabase
+        .from("site_visits")
+        .insert({ session_id: sessionId, user_agent: navigator.userAgent })
+        .then(({ error }) => {
+          if (error) console.error("visit log error", error);
+        });
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2 } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const ADMIN_PASSWORD = "031";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -12,6 +13,8 @@ const AdminPanel = () => {
   const [uploading, setUploading] = useState(false);
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [visits24h, setVisits24h] = useState(0);
+  const [visitsLiveWindow, setVisitsLiveWindow] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -21,9 +24,40 @@ const AdminPanel = () => {
     if (data.value) setCurrentVideoUrl(data.value);
   };
 
+  const fetchVisits = async () => {
+    const since24 = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const since5 = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const { count: c24 } = await supabase
+      .from("site_visits")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", since24);
+    const { count: c5 } = await supabase
+      .from("site_visits")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", since5);
+    setVisits24h(c24 ?? 0);
+    setVisitsLiveWindow(c5 ?? 0);
+  };
+
   useEffect(() => {
-    if (authenticated) fetchCurrentVideo();
+    if (!authenticated) return;
+    fetchCurrentVideo();
+    fetchVisits();
+    const interval = setInterval(fetchVisits, 15000);
+    const channel = supabase
+      .channel("admin-visits")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "site_visits" },
+        () => fetchVisits()
+      )
+      .subscribe();
+    return () => {
+      clearInterval(interval);
+      supabase.removeChannel(channel);
+    };
   }, [authenticated]);
+
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,6 +163,30 @@ const AdminPanel = () => {
           <p className="text-muted-foreground text-sm">
             Faça upload do vídeo que será exibido na página principal.
           </p>
+        </div>
+
+        {/* Visitas em tempo real */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Visitas em tempo real</h2>
+            <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              Ao vivo
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-lg bg-secondary p-4">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Últimas 24h</div>
+              <div className="text-3xl font-bold text-foreground mt-1">{visits24h}</div>
+              <div className="text-xs text-muted-foreground mt-1">Janela móvel de 24h</div>
+            </div>
+            <div className="rounded-lg bg-secondary p-4">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos agora</div>
+              <div className="text-3xl font-bold text-primary mt-1">{visitsLiveWindow}</div>
+              <div className="text-xs text-muted-foreground mt-1">Últimos 5 minutos</div>
+            </div>
+          </div>
         </div>
 
         {/* Upload */}
