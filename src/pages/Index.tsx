@@ -22,12 +22,22 @@ const Index = () => {
       localStorage.setItem(LAST_VISIT_KEY, String(now));
       supabase
         .from("site_visits")
-        .insert({ session_id: sessionId, user_agent: navigator.userAgent })
+        .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type: "visit" })
         .then(({ error }) => {
           if (error) console.error("visit log error", error);
         });
     }
   }, []);
+
+  const trackEvent = (event_type: string) => {
+    const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
+    supabase
+      .from("site_visits")
+      .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type })
+      .then(({ error }) => {
+        if (error) console.error("event log error", error);
+      });
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
