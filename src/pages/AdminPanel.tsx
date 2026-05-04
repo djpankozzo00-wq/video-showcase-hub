@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2 } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const ADMIN_PASSWORD = "031";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
