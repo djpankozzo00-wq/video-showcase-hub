@@ -38,18 +38,21 @@ export type Database = {
       site_visits: {
         Row: {
           created_at: string
+          event_type: string
           id: string
           session_id: string | null
           user_agent: string | null
         }
         Insert: {
           created_at?: string
+          event_type?: string
           id?: string
           session_id?: string | null
           user_agent?: string | null
         }
         Update: {
           created_at?: string
+          event_type?: string
           id?: string
           session_id?: string | null
           user_agent?: string | null

@@ -22,12 +22,22 @@ const Index = () => {
       localStorage.setItem(LAST_VISIT_KEY, String(now));
       supabase
         .from("site_visits")
-        .insert({ session_id: sessionId, user_agent: navigator.userAgent })
+        .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type: "visit" })
         .then(({ error }) => {
           if (error) console.error("visit log error", error);
         });
     }
   }, []);
+
+  const trackEvent = (event_type: string) => {
+    const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
+    supabase
+      .from("site_visits")
+      .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type })
+      .then(({ error }) => {
+        if (error) console.error("event log error", error);
+      });
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -84,6 +94,7 @@ const Index = () => {
           href={REDIRECT_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackEvent("click_access_site")}
           className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-10 py-4 rounded-xl font-bold text-lg hover:brightness-110 transition-all shadow-lg"
         >
           Acessar o site
@@ -103,6 +114,7 @@ const Index = () => {
           href={APK_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackEvent("click_qr_apk")}
           className="hover:scale-105 transition-transform"
         >
           <img src={QRlogo} alt="Baixar aplicativo ComandaFácil" className="w-48 h-auto" />
