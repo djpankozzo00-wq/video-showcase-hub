@@ -114,6 +114,7 @@ const Index = () => {
           href={APK_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackEvent("click_qr_apk")}
           className="hover:scale-105 transition-transform"
         >
           <img src={QRlogo} alt="Baixar aplicativo ComandaFácil" className="w-48 h-auto" />
