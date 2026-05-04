@@ -10,19 +10,20 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
   useEffect(() => {
-    const SESSION_KEY = "site_visit_session";
-    const LAST_VISIT_KEY = "site_visit_last";
-    const now = Date.now();
-    let sessionId = sessionStorage.getItem(SESSION_KEY);
-    const last = Number(localStorage.getItem(LAST_VISIT_KEY) || 0);
-    // Considera nova visita se nova sessão OU passou mais de 30 minutos
-    if (!sessionId || now - last > 30 * 60 * 1000) {
-      sessionId = crypto.randomUUID();
-      sessionStorage.setItem(SESSION_KEY, sessionId);
-      localStorage.setItem(LAST_VISIT_KEY, String(now));
+    const VISITOR_KEY = "site_visitor_id";
+    const COUNTED_KEY = "site_visitor_counted";
+    let visitorId = localStorage.getItem(VISITOR_KEY);
+    if (!visitorId) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem(VISITOR_KEY, visitorId);
+    }
+    sessionStorage.setItem("site_visit_session", visitorId);
+    // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
+    if (!localStorage.getItem(COUNTED_KEY)) {
+      localStorage.setItem(COUNTED_KEY, "1");
       supabase
         .from("site_visits")
-        .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type: "visit" })
+        .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit" })
         .then(({ error }) => {
           if (error) console.error("visit log error", error);
         });
