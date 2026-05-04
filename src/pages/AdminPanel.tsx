@@ -13,6 +13,8 @@ const AdminPanel = () => {
   const [uploading, setUploading] = useState(false);
   const [currentVideoUrl, setCurrentVideoUrl] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [visits24h, setVisits24h] = useState(0);
+  const [visitsLiveWindow, setVisitsLiveWindow] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -22,9 +24,40 @@ const AdminPanel = () => {
     if (data.value) setCurrentVideoUrl(data.value);
   };
 
+  const fetchVisits = async () => {
+    const since24 = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const since5 = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const { count: c24 } = await supabase
+      .from("site_visits")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", since24);
+    const { count: c5 } = await supabase
+      .from("site_visits")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", since5);
+    setVisits24h(c24 ?? 0);
+    setVisitsLiveWindow(c5 ?? 0);
+  };
+
   useEffect(() => {
-    if (authenticated) fetchCurrentVideo();
+    if (!authenticated) return;
+    fetchCurrentVideo();
+    fetchVisits();
+    const interval = setInterval(fetchVisits, 15000);
+    const channel = supabase
+      .channel("admin-visits")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "site_visits" },
+        () => fetchVisits()
+      )
+      .subscribe();
+    return () => {
+      clearInterval(interval);
+      supabase.removeChannel(channel);
+    };
   }, [authenticated]);
+
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
