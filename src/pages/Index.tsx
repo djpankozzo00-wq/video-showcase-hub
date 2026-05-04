@@ -1,6 +1,8 @@
 
+import { useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
+import { supabase } from "@/integrations/supabase/client";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
