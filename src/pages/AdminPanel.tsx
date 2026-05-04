@@ -165,6 +165,30 @@ const AdminPanel = () => {
           </p>
         </div>
 
+        {/* Visitas em tempo real */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Visitas em tempo real</h2>
+            <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              Ao vivo
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-lg bg-secondary p-4">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Últimas 24h</div>
+              <div className="text-3xl font-bold text-foreground mt-1">{visits24h}</div>
+              <div className="text-xs text-muted-foreground mt-1">Janela móvel de 24h</div>
+            </div>
+            <div className="rounded-lg bg-secondary p-4">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos agora</div>
+              <div className="text-3xl font-bold text-primary mt-1">{visitsLiveWindow}</div>
+              <div className="text-xs text-muted-foreground mt-1">Últimos 5 minutos</div>
+            </div>
+          </div>
+        </div>
+
         {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <label className="text-sm font-medium text-foreground block">
