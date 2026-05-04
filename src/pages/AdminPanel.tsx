@@ -30,38 +30,33 @@ const AdminPanel = () => {
   };
 
   const fetchVisits = async () => {
-    const since24 = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const since5 = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-    const { count: c24 } = await supabase
-      .from("site_visits")
-      .select("*", { count: "exact", head: true })
-      .gte("created_at", since24);
-    const { count: c5 } = await supabase
-      .from("site_visits")
-      .select("*", { count: "exact", head: true })
-      .gte("created_at", since5);
-    setVisits24h(c24 ?? 0);
-    setVisitsLiveWindow(c5 ?? 0);
+    const now = Date.now();
+    const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const since5 = new Date(now - 5 * 60 * 1000).toISOString();
+    const since1 = new Date(now - 60 * 1000).toISOString();
+    const [v24, v5, online, accessClicks, qrClicks] = await Promise.all([
+      supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since24),
+      supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since5),
+      supabase.from("site_visits").select("*", { count: "exact", head: true }).gte("created_at", since1),
+      supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_access_site").gte("created_at", since24),
+      supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_qr_apk").gte("created_at", since24),
+    ]);
+    setVisits24h(v24.count ?? 0);
+    setVisitsLiveWindow(v5.count ?? 0);
+    setOnlineNow(online.count ?? 0);
+    setClicksAccess24h(accessClicks.count ?? 0);
+    setClicksQr24h(qrClicks.count ?? 0);
+    setLastUpdated(new Date());
   };
 
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
     fetchVisits();
-    const interval = setInterval(fetchVisits, 15000);
-    const channel = supabase
-      .channel("admin-visits")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "site_visits" },
-        () => fetchVisits()
-      )
-      .subscribe();
-    return () => {
-      clearInterval(interval);
-      supabase.removeChannel(channel);
-    };
-  }, [authenticated]);
+    if (!autoRefresh) return;
+    const interval = setInterval(fetchVisits, 2000);
+    return () => clearInterval(interval);
+  }, [authenticated, autoRefresh]);
 
 
   const handleLogin = (e: React.FormEvent) => {
