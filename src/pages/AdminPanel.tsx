@@ -167,24 +167,64 @@ const AdminPanel = () => {
 
         {/* Visitas em tempo real */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Users className="w-5 h-5 text-primary" />
-            <h2 className="text-sm font-medium text-foreground">Visitas em tempo real</h2>
-            <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              Ao vivo
+            <h2 className="text-sm font-medium text-foreground">Monitoramento ao vivo</h2>
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-muted-foreground"}`} />
+              {autoRefresh ? "Atualizando a cada 2s" : "Pausado"}
             </span>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                onClick={() => setAutoRefresh((v) => !v)}
+                className="text-xs px-3 py-1.5 rounded-md border border-border hover:bg-secondary transition-colors"
+              >
+                {autoRefresh ? "Pausar" : "Retomar"}
+              </button>
+              <button
+                onClick={fetchVisits}
+                className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-110 transition-all"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Atualizar
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             <div className="rounded-lg bg-secondary p-4">
-              <div className="text-xs text-muted-foreground uppercase tracking-wider">Últimas 24h</div>
-              <div className="text-3xl font-bold text-foreground mt-1">{visits24h}</div>
-              <div className="text-xs text-muted-foreground mt-1">Janela móvel de 24h</div>
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Online agora</div>
+              <div className="text-3xl font-bold text-primary mt-1">{onlineNow}</div>
+              <div className="text-xs text-muted-foreground mt-1">Último 1 minuto</div>
             </div>
             <div className="rounded-lg bg-secondary p-4">
-              <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos agora</div>
-              <div className="text-3xl font-bold text-primary mt-1">{visitsLiveWindow}</div>
-              <div className="text-xs text-muted-foreground mt-1">Últimos 5 minutos</div>
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos</div>
+              <div className="text-3xl font-bold text-foreground mt-1">{visitsLiveWindow}</div>
+              <div className="text-xs text-muted-foreground mt-1">Últimos 5 min</div>
+            </div>
+            <div className="rounded-lg bg-secondary p-4">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Visitas 24h</div>
+              <div className="text-3xl font-bold text-foreground mt-1">{visits24h}</div>
+              <div className="text-xs text-muted-foreground mt-1">Janela móvel</div>
+            </div>
+            <div className="rounded-lg bg-secondary p-4 flex flex-col gap-1">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <MousePointerClick className="w-3.5 h-3.5" /> Cliques "Acessar site"
+              </div>
+              <div className="text-3xl font-bold text-foreground mt-1">{clicksAccess24h}</div>
+              <div className="text-xs text-muted-foreground">Últimas 24h</div>
+            </div>
+            <div className="rounded-lg bg-secondary p-4 flex flex-col gap-1">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <QrCode className="w-3.5 h-3.5" /> Cliques no QR (APK)
+              </div>
+              <div className="text-3xl font-bold text-foreground mt-1">{clicksQr24h}</div>
+              <div className="text-xs text-muted-foreground">Últimas 24h</div>
+            </div>
+            <div className="rounded-lg bg-secondary p-4 flex flex-col justify-center">
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Atualizado</div>
+              <div className="text-sm font-semibold text-foreground mt-1">
+                {lastUpdated.toLocaleTimeString("pt-BR")}
+              </div>
             </div>
           </div>
         </div>
