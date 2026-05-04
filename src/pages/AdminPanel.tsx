@@ -15,6 +15,11 @@ const AdminPanel = () => {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [visits24h, setVisits24h] = useState(0);
   const [visitsLiveWindow, setVisitsLiveWindow] = useState(0);
+  const [onlineNow, setOnlineNow] = useState(0);
+  const [clicksAccess24h, setClicksAccess24h] = useState(0);
+  const [clicksQr24h, setClicksQr24h] = useState(0);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
