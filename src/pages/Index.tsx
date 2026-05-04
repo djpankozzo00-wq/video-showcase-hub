@@ -94,6 +94,7 @@ const Index = () => {
           href={REDIRECT_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackEvent("click_access_site")}
           className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-10 py-4 rounded-xl font-bold text-lg hover:brightness-110 transition-all shadow-lg"
         >
           Acessar o site
