@@ -235,7 +235,7 @@ const AdminPanel = () => {
                 {autoRefresh ? "Pausar" : "Retomar"}
               </button>
               <button
-                onClick={fetchVisits}
+                onClick={() => { fetchLive(); fetchStats(); fetchChart(); }}
                 className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-110 transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
