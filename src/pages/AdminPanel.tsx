@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 
 const ADMIN_PASSWORD = "031";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -20,6 +21,7 @@ const AdminPanel = () => {
   const [clicksQr24h, setClicksQr24h] = useState(0);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [chartData, setChartData] = useState<Array<{ day: string; visitas: number; acessar: number; qr: number }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -29,33 +31,84 @@ const AdminPanel = () => {
     if (data.value) setCurrentVideoUrl(data.value);
   };
 
-  const fetchVisits = async () => {
+  // Atualiza a cada 2s: somente "Online agora" e "Ativos"
+  const fetchLive = async () => {
+    const now = Date.now();
+    const since30s = new Date(now - 30 * 1000).toISOString();
+    const since5m = new Date(now - 5 * 60 * 1000).toISOString();
+    const [online, active] = await Promise.all([
+      supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since30s),
+      supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since5m),
+    ]);
+    setOnlineNow(online.count ?? 0);
+    setVisitsLiveWindow(active.count ?? 0);
+    setLastUpdated(new Date());
+  };
+
+  // Estatísticas mais "pesadas" (24h + cliques) — atualiza com menos frequência
+  const fetchStats = async () => {
     const now = Date.now();
     const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
-    const since5 = new Date(now - 5 * 60 * 1000).toISOString();
-    const since1 = new Date(now - 60 * 1000).toISOString();
-    const [v24, v5, online, accessClicks, qrClicks] = await Promise.all([
+    const [v24, accessClicks, qrClicks] = await Promise.all([
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since24),
-      supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since5),
-      supabase.from("site_visits").select("*", { count: "exact", head: true }).gte("created_at", since1),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_access_site").gte("created_at", since24),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_qr_apk").gte("created_at", since24),
     ]);
     setVisits24h(v24.count ?? 0);
-    setVisitsLiveWindow(v5.count ?? 0);
-    setOnlineNow(online.count ?? 0);
     setClicksAccess24h(accessClicks.count ?? 0);
     setClicksQr24h(qrClicks.count ?? 0);
-    setLastUpdated(new Date());
+  };
+
+  // Gráfico dos últimos 7 dias
+  const fetchChart = async () => {
+    const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from("site_visits")
+      .select("event_type, created_at")
+      .gte("created_at", since7)
+      .limit(10000);
+    if (error || !data) return;
+    const buckets: Record<string, { visitas: number; acessar: number; qr: number }> = {};
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      buckets[key] = { visitas: 0, acessar: 0, qr: 0 };
+    }
+    for (const row of data as any[]) {
+      const key = new Date(row.created_at).toISOString().slice(0, 10);
+      if (!buckets[key]) continue;
+      if (row.event_type === "visit") buckets[key].visitas++;
+      else if (row.event_type === "click_access_site") buckets[key].acessar++;
+      else if (row.event_type === "click_qr_apk") buckets[key].qr++;
+    }
+    setChartData(
+      Object.entries(buckets).map(([key, v]) => ({
+        day: new Date(key).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+        ...v,
+      }))
+    );
   };
 
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
-    fetchVisits();
-    if (!autoRefresh) return;
-    const interval = setInterval(fetchVisits, 2000);
-    return () => clearInterval(interval);
+    fetchLive();
+    fetchStats();
+    fetchChart();
+    const statsInterval = setInterval(() => {
+      fetchStats();
+      fetchChart();
+    }, 30000);
+    if (!autoRefresh) {
+      return () => clearInterval(statsInterval);
+    }
+    const liveInterval = setInterval(fetchLive, 2000);
+    return () => {
+      clearInterval(statsInterval);
+      clearInterval(liveInterval);
+    };
   }, [authenticated, autoRefresh]);
 
 
@@ -182,7 +235,7 @@ const AdminPanel = () => {
                 {autoRefresh ? "Pausar" : "Retomar"}
               </button>
               <button
-                onClick={fetchVisits}
+                onClick={() => { fetchLive(); fetchStats(); fetchChart(); }}
                 className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:brightness-110 transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -194,7 +247,7 @@ const AdminPanel = () => {
             <div className="rounded-lg bg-secondary p-4">
               <div className="text-xs text-muted-foreground uppercase tracking-wider">Online agora</div>
               <div className="text-3xl font-bold text-primary mt-1">{onlineNow}</div>
-              <div className="text-xs text-muted-foreground mt-1">Último 1 minuto</div>
+              <div className="text-xs text-muted-foreground mt-1">Últimos 30 segundos</div>
             </div>
             <div className="rounded-lg bg-secondary p-4">
               <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos</div>
@@ -226,6 +279,35 @@ const AdminPanel = () => {
                 {lastUpdated.toLocaleTimeString("pt-BR")}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Gráfico últimos 7 dias */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Visitas e cliques — últimos 7 dias</h2>
+          </div>
+          <div className="w-full h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    background: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: 8,
+                    color: "hsl(var(--foreground))",
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Line type="monotone" dataKey="visitas" name="Visitas" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="acessar" name='Cliques "Acessar site"' stroke="#22c55e" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="qr" name="Cliques no QR" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
