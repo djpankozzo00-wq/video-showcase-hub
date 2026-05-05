@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3 } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
@@ -122,6 +122,18 @@ const AdminPanel = () => {
     }
   };
 
+  const handleResetStats = async () => {
+    if (!confirm("Tem certeza que deseja zerar todas as estatísticas agora?")) return;
+    const { error: e1 } = await supabase.from("site_visits").delete().not("id", "is", null);
+    const { error: e2 } = await supabase.from("site_presence").delete().not("session_id", "is", null);
+    if (e1 || e2) {
+      alert("Erro ao zerar estatísticas.");
+      console.error(e1, e2);
+      return;
+    }
+    await Promise.all([fetchLive(), fetchStats(), fetchChart()]);
+  };
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -240,6 +252,13 @@ const AdminPanel = () => {
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Atualizar
+              </button>
+              <button
+                onClick={handleResetStats}
+                className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-destructive text-destructive-foreground hover:brightness-110 transition-all"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Zerar agora
               </button>
             </div>
           </div>

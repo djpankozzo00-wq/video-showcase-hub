@@ -1,0 +1,1 @@
+CREATE POLICY "Anyone can delete visits" ON public.site_visits FOR DELETE USING (true);
