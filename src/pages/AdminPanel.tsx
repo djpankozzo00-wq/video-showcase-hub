@@ -247,7 +247,7 @@ const AdminPanel = () => {
             <div className="rounded-lg bg-secondary p-4">
               <div className="text-xs text-muted-foreground uppercase tracking-wider">Online agora</div>
               <div className="text-3xl font-bold text-primary mt-1">{onlineNow}</div>
-              <div className="text-xs text-muted-foreground mt-1">Último 1 minuto</div>
+              <div className="text-xs text-muted-foreground mt-1">Últimos 30 segundos</div>
             </div>
             <div className="rounded-lg bg-secondary p-4">
               <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos</div>
