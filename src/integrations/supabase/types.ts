@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      site_presence: {
+        Row: {
+          current_path: string | null
+          last_seen: string
+          session_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          current_path?: string | null
+          last_seen?: string
+          session_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          current_path?: string | null
+          last_seen?: string
+          session_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           id: string
