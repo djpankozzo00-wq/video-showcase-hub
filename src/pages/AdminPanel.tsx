@@ -253,6 +253,13 @@ const AdminPanel = () => {
                 <RefreshCw className="w-3.5 h-3.5" />
                 Atualizar
               </button>
+              <button
+                onClick={handleResetStats}
+                className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-destructive text-destructive-foreground hover:brightness-110 transition-all"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Zerar agora
+              </button>
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
