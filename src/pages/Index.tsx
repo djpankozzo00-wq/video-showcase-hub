@@ -30,6 +30,8 @@ const Index = () => {
     }
 
     // Heartbeat de presença em tempo real (quem está no site agora)
+    const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+    const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
     const heartbeat = () => {
       supabase
         .from("site_presence")
@@ -46,13 +48,41 @@ const Index = () => {
           if (error) console.error("presence error", error);
         });
     };
+    // Remove presença imediatamente quando o usuário sai (sendBeacon sobrevive ao unload)
+    const removePresence = () => {
+      const url = `${SUPABASE_URL}/rest/v1/site_presence?session_id=eq.${visitorId}`;
+      try {
+        const blob = new Blob([JSON.stringify({})], { type: "application/json" });
+        // sendBeacon só faz POST; usamos fetch com keepalive para DELETE
+        fetch(url, {
+          method: "DELETE",
+          keepalive: true,
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+          },
+        }).catch(() => {});
+        // fallback adicional via sendBeacon (POST com header X-HTTP-Method-Override não é suportado em PostgREST,
+        // então mantemos apenas o fetch keepalive acima)
+        void blob;
+      } catch {}
+    };
     heartbeat();
-    const interval = setInterval(heartbeat, 5000);
-    const onVisibility = () => { if (document.visibilityState === "visible") heartbeat(); };
+    const interval = setInterval(heartbeat, 2000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") heartbeat();
+      else removePresence();
+    };
+    const onLeave = () => removePresence();
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onLeave);
+    window.addEventListener("beforeunload", onLeave);
     return () => {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("beforeunload", onLeave);
     };
   }, []);
 

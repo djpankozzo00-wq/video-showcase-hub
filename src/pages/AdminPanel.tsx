@@ -34,7 +34,7 @@ const AdminPanel = () => {
   // Atualiza a cada 2s: somente "Online agora" e "Ativos"
   const fetchLive = async () => {
     const now = Date.now();
-    const since30s = new Date(now - 30 * 1000).toISOString();
+    const since30s = new Date(now - 6 * 1000).toISOString();
     const since5m = new Date(now - 5 * 60 * 1000).toISOString();
     const [online, active] = await Promise.all([
       supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since30s),
@@ -247,7 +247,7 @@ const AdminPanel = () => {
             <div className="rounded-lg bg-secondary p-4">
               <div className="text-xs text-muted-foreground uppercase tracking-wider">Online agora</div>
               <div className="text-3xl font-bold text-primary mt-1">{onlineNow}</div>
-              <div className="text-xs text-muted-foreground mt-1">Últimos 30 segundos</div>
+              <div className="text-xs text-muted-foreground mt-1">Últimos 6 segundos</div>
             </div>
             <div className="rounded-lg bg-secondary p-4">
               <div className="text-xs text-muted-foreground uppercase tracking-wider">Ativos</div>
