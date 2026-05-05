@@ -28,6 +28,32 @@ const Index = () => {
           if (error) console.error("visit log error", error);
         });
     }
+
+    // Heartbeat de presença em tempo real (quem está no site agora)
+    const heartbeat = () => {
+      supabase
+        .from("site_presence")
+        .upsert(
+          {
+            session_id: visitorId!,
+            last_seen: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            current_path: window.location.pathname,
+          },
+          { onConflict: "session_id" }
+        )
+        .then(({ error }) => {
+          if (error) console.error("presence error", error);
+        });
+    };
+    heartbeat();
+    const interval = setInterval(heartbeat, 5000);
+    const onVisibility = () => { if (document.visibilityState === "visible") heartbeat(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   const trackEvent = (event_type: string) => {
