@@ -21,6 +21,7 @@ const AdminPanel = () => {
   const [clicksQr24h, setClicksQr24h] = useState(0);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [chartData, setChartData] = useState<Array<{ day: string; visitas: number; acessar: number; qr: number }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -30,33 +31,84 @@ const AdminPanel = () => {
     if (data.value) setCurrentVideoUrl(data.value);
   };
 
-  const fetchVisits = async () => {
+  // Atualiza a cada 2s: somente "Online agora" e "Ativos"
+  const fetchLive = async () => {
+    const now = Date.now();
+    const since30s = new Date(now - 30 * 1000).toISOString();
+    const since5m = new Date(now - 5 * 60 * 1000).toISOString();
+    const [online, active] = await Promise.all([
+      supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since30s),
+      supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since5m),
+    ]);
+    setOnlineNow(online.count ?? 0);
+    setVisitsLiveWindow(active.count ?? 0);
+    setLastUpdated(new Date());
+  };
+
+  // Estatísticas mais "pesadas" (24h + cliques) — atualiza com menos frequência
+  const fetchStats = async () => {
     const now = Date.now();
     const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
-    const since5 = new Date(now - 5 * 60 * 1000).toISOString();
-    const since1 = new Date(now - 60 * 1000).toISOString();
-    const [v24, v5, online, accessClicks, qrClicks] = await Promise.all([
+    const [v24, accessClicks, qrClicks] = await Promise.all([
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since24),
-      supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since5),
-      supabase.from("site_visits").select("*", { count: "exact", head: true }).gte("created_at", since1),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_access_site").gte("created_at", since24),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_qr_apk").gte("created_at", since24),
     ]);
     setVisits24h(v24.count ?? 0);
-    setVisitsLiveWindow(v5.count ?? 0);
-    setOnlineNow(online.count ?? 0);
     setClicksAccess24h(accessClicks.count ?? 0);
     setClicksQr24h(qrClicks.count ?? 0);
-    setLastUpdated(new Date());
+  };
+
+  // Gráfico dos últimos 7 dias
+  const fetchChart = async () => {
+    const since7 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from("site_visits")
+      .select("event_type, created_at")
+      .gte("created_at", since7)
+      .limit(10000);
+    if (error || !data) return;
+    const buckets: Record<string, { visitas: number; acessar: number; qr: number }> = {};
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      buckets[key] = { visitas: 0, acessar: 0, qr: 0 };
+    }
+    for (const row of data as any[]) {
+      const key = new Date(row.created_at).toISOString().slice(0, 10);
+      if (!buckets[key]) continue;
+      if (row.event_type === "visit") buckets[key].visitas++;
+      else if (row.event_type === "click_access_site") buckets[key].acessar++;
+      else if (row.event_type === "click_qr_apk") buckets[key].qr++;
+    }
+    setChartData(
+      Object.entries(buckets).map(([key, v]) => ({
+        day: new Date(key).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }),
+        ...v,
+      }))
+    );
   };
 
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
-    fetchVisits();
-    if (!autoRefresh) return;
-    const interval = setInterval(fetchVisits, 2000);
-    return () => clearInterval(interval);
+    fetchLive();
+    fetchStats();
+    fetchChart();
+    const statsInterval = setInterval(() => {
+      fetchStats();
+      fetchChart();
+    }, 30000);
+    if (!autoRefresh) {
+      return () => clearInterval(statsInterval);
+    }
+    const liveInterval = setInterval(fetchLive, 2000);
+    return () => {
+      clearInterval(statsInterval);
+      clearInterval(liveInterval);
+    };
   }, [authenticated, autoRefresh]);
 
 
