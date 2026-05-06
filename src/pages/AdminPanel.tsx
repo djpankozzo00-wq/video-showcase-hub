@@ -307,6 +307,62 @@ const AdminPanel = () => {
           </div>
         </div>
 
+        {/* Espectadores do vídeo em tempo real */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Video className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Vídeo — quem está assistindo agora</h2>
+            <span className="ml-auto text-xs text-muted-foreground">{videoViewers.filter(v => v.video_status && v.video_status !== "not_started").length} sessões</span>
+          </div>
+          {videoViewers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum visitante ativo no momento.</p>
+          ) : (
+            <div className="space-y-2 max-h-80 overflow-auto">
+              {videoViewers.map((v) => {
+                const fmt = (s: number) => {
+                  const m = Math.floor(s / 60);
+                  const sec = Math.floor(s % 60);
+                  return `${m}:${sec.toString().padStart(2, "0")}`;
+                };
+                const status = v.video_status || "not_started";
+                const seconds = v.video_seconds ?? 0;
+                const duration = v.video_duration ?? 0;
+                const pct = duration > 0 ? Math.min(100, (seconds / duration) * 100) : 0;
+                const label =
+                  status === "playing" ? "Assistindo" :
+                  status === "paused" ? "Pausado" :
+                  status === "completed" ? "Assistiu completo" :
+                  "Não iniciou";
+                const Icon = status === "playing" ? Play : status === "paused" ? Pause : status === "completed" ? CheckCircle2 : Video;
+                const color =
+                  status === "playing" ? "text-green-500" :
+                  status === "paused" ? "text-amber-500" :
+                  status === "completed" ? "text-primary" :
+                  "text-muted-foreground";
+                return (
+                  <div key={v.session_id} className="rounded-lg bg-secondary p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`flex items-center gap-1.5 text-xs font-semibold ${color}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                        {label}
+                      </div>
+                      <div className="text-xs font-mono text-foreground">
+                        {fmt(seconds)}{duration > 0 && ` / ${fmt(duration)}`}
+                      </div>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full bg-background rounded-full overflow-hidden">
+                      <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                    <div className="mt-1 text-[10px] text-muted-foreground font-mono truncate">
+                      {v.session_id.slice(0, 8)} · {pct.toFixed(0)}%
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Gráfico últimos 7 dias */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
