@@ -139,9 +139,10 @@ const AdminPanel = () => {
     if (!confirm("Tem certeza que deseja zerar todas as estatísticas agora?")) return;
     const { error: e1 } = await supabase.from("site_visits").delete().not("id", "is", null);
     const { error: e2 } = await supabase.from("site_presence").delete().not("session_id", "is", null);
-    if (e1 || e2) {
+    const { error: e3 } = await supabase.from("site_video_history").delete().not("id", "is", null);
+    if (e1 || e2 || e3) {
       alert("Erro ao zerar estatísticas.");
-      console.error(e1, e2);
+      console.error(e1, e2, e3);
       return;
     }
     await Promise.all([fetchLive(), fetchStats(), fetchChart()]);
