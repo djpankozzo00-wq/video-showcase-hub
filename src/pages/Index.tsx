@@ -180,6 +180,7 @@ const Index = () => {
           <div className="relative rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
             <div className="aspect-video">
               <video
+                ref={videoRef}
                 src={VIDEO_URL}
                 controls
                 controlsList="nodownload"
