@@ -22,6 +22,7 @@ const AdminPanel = () => {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [chartData, setChartData] = useState<Array<{ day: string; visitas: number; acessar: number; qr: number }>>([]);
+  const [videoViewers, setVideoViewers] = useState<Array<{ session_id: string; video_status: string | null; video_seconds: number | null; video_duration: number | null; last_seen: string }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
