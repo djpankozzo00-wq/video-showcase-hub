@@ -23,6 +23,7 @@ const AdminPanel = () => {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [chartData, setChartData] = useState<Array<{ day: string; visitas: number; acessar: number; qr: number }>>([]);
   const [videoViewers, setVideoViewers] = useState<Array<{ session_id: string; video_status: string | null; video_seconds: number | null; video_duration: number | null; last_seen: string }>>([]);
+  const [videoHistory, setVideoHistory] = useState<Array<{ id: string; session_id: string; status: string; video_seconds: number | null; video_duration: number | null; created_at: string }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -55,14 +56,20 @@ const AdminPanel = () => {
   const fetchStats = async () => {
     const now = Date.now();
     const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
-    const [v24, accessClicks, qrClicks] = await Promise.all([
+    const [v24, accessClicks, qrClicks, history] = await Promise.all([
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since24),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_access_site").gte("created_at", since24),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_qr_apk").gte("created_at", since24),
+      supabase.from("site_video_history")
+        .select("id, session_id, status, video_seconds, video_duration, created_at")
+        .gte("created_at", since24)
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     setVisits24h(v24.count ?? 0);
     setClicksAccess24h(accessClicks.count ?? 0);
     setClicksQr24h(qrClicks.count ?? 0);
+    setVideoHistory((history.data ?? []) as any);
   };
 
   // Gráfico dos últimos 7 dias
@@ -132,9 +139,10 @@ const AdminPanel = () => {
     if (!confirm("Tem certeza que deseja zerar todas as estatísticas agora?")) return;
     const { error: e1 } = await supabase.from("site_visits").delete().not("id", "is", null);
     const { error: e2 } = await supabase.from("site_presence").delete().not("session_id", "is", null);
-    if (e1 || e2) {
+    const { error: e3 } = await supabase.from("site_video_history").delete().not("id", "is", null);
+    if (e1 || e2 || e3) {
       alert("Erro ao zerar estatísticas.");
-      console.error(e1, e2);
+      console.error(e1, e2, e3);
       return;
     }
     await Promise.all([fetchLive(), fetchStats(), fetchChart()]);
@@ -363,7 +371,59 @@ const AdminPanel = () => {
           )}
         </div>
 
-        {/* Gráfico últimos 7 dias */}
+        {/* Histórico de visualizações do vídeo (24h) */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Video className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Histórico do vídeo — últimas 24h</h2>
+            <span className="ml-auto text-xs text-muted-foreground">{videoHistory.length} eventos</span>
+          </div>
+          {videoHistory.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum evento de vídeo nas últimas 24h.</p>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-auto">
+              {videoHistory.map((h) => {
+                const fmt = (s: number) => {
+                  const m = Math.floor(s / 60);
+                  const sec = Math.floor(s % 60);
+                  return `${m}:${sec.toString().padStart(2, "0")}`;
+                };
+                const seconds = h.video_seconds ?? 0;
+                const duration = h.video_duration ?? 0;
+                const pct = duration > 0 ? Math.min(100, (seconds / duration) * 100) : 0;
+                const isCompleted = h.status === "completed";
+                const label = isCompleted ? "Assistiu completo" : "Pausou";
+                const Icon = isCompleted ? CheckCircle2 : Pause;
+                const color = isCompleted ? "text-primary" : "text-amber-500";
+                return (
+                  <div key={h.id} className="rounded-lg bg-secondary p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`flex items-center gap-1.5 text-xs font-semibold ${color}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                        {label}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(h.created_at).toLocaleString("pt-BR")}
+                      </div>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="text-xs font-mono text-foreground">
+                        {fmt(seconds)}{duration > 0 && ` / ${fmt(duration)}`} · {pct.toFixed(0)}%
+                      </div>
+                      <div className="text-[10px] text-muted-foreground font-mono truncate">
+                        {h.session_id.slice(0, 8)}
+                      </div>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full bg-background rounded-full overflow-hidden">
+                      <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-primary" />
