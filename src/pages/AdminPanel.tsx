@@ -56,14 +56,20 @@ const AdminPanel = () => {
   const fetchStats = async () => {
     const now = Date.now();
     const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
-    const [v24, accessClicks, qrClicks] = await Promise.all([
+    const [v24, accessClicks, qrClicks, history] = await Promise.all([
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "visit").gte("created_at", since24),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_access_site").gte("created_at", since24),
       supabase.from("site_visits").select("*", { count: "exact", head: true }).eq("event_type", "click_qr_apk").gte("created_at", since24),
+      supabase.from("site_video_history")
+        .select("id, session_id, status, video_seconds, video_duration, created_at")
+        .gte("created_at", since24)
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     setVisits24h(v24.count ?? 0);
     setClicksAccess24h(accessClicks.count ?? 0);
     setClicksQr24h(qrClicks.count ?? 0);
+    setVideoHistory((history.data ?? []) as any);
   };
 
   // Gráfico dos últimos 7 dias
