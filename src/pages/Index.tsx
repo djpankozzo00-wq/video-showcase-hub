@@ -8,7 +8,13 @@ const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
 const VIDEO_URL = "/uploads/video-demo.mp4";
 
-const Index = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoStateRef = useRef<{ status: string; seconds: number; duration: number }>({
+    status: "not_started",
+    seconds: 0,
+    duration: 0,
+  });
+
   useEffect(() => {
     const VISITOR_KEY = "site_visitor_id";
     const COUNTED_KEY = "site_visitor_counted";
