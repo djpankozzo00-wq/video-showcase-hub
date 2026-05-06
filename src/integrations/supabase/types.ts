@@ -20,18 +20,27 @@ export type Database = {
           last_seen: string
           session_id: string
           user_agent: string | null
+          video_duration: number | null
+          video_seconds: number | null
+          video_status: string | null
         }
         Insert: {
           current_path?: string | null
           last_seen?: string
           session_id: string
           user_agent?: string | null
+          video_duration?: number | null
+          video_seconds?: number | null
+          video_status?: string | null
         }
         Update: {
           current_path?: string | null
           last_seen?: string
           session_id?: string
           user_agent?: string | null
+          video_duration?: number | null
+          video_seconds?: number | null
+          video_status?: string | null
         }
         Relationships: []
       }

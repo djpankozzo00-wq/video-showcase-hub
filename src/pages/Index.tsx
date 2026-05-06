@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,13 @@ const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk
 const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoStateRef = useRef<{ status: string; seconds: number; duration: number }>({
+    status: "not_started",
+    seconds: 0,
+    duration: 0,
+  });
+
   useEffect(() => {
     const VISITOR_KEY = "site_visitor_id";
     const COUNTED_KEY = "site_visitor_counted";
@@ -33,6 +40,7 @@ const Index = () => {
     const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
     const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
     const heartbeat = () => {
+      const vs = videoStateRef.current;
       supabase
         .from("site_presence")
         .upsert(
@@ -41,6 +49,9 @@ const Index = () => {
             last_seen: new Date().toISOString(),
             user_agent: navigator.userAgent,
             current_path: window.location.pathname,
+            video_status: vs.status,
+            video_seconds: Math.floor(vs.seconds),
+            video_duration: Math.floor(vs.duration),
           },
           { onConflict: "session_id" }
         )
@@ -48,6 +59,31 @@ const Index = () => {
           if (error) console.error("presence error", error);
         });
     };
+
+    // Listeners do vídeo
+    const v = videoRef.current;
+    const onPlay = () => { videoStateRef.current.status = "playing"; heartbeat(); };
+    const onPause = () => {
+      const s = videoStateRef.current;
+      if (s.duration && s.seconds >= s.duration - 0.5) s.status = "completed";
+      else s.status = "paused";
+      heartbeat();
+    };
+    const onEnded = () => { videoStateRef.current.status = "completed"; heartbeat(); };
+    const onTimeUpdate = () => {
+      if (!v) return;
+      videoStateRef.current.seconds = v.currentTime;
+      videoStateRef.current.duration = v.duration || 0;
+    };
+    const onLoaded = () => { if (v) videoStateRef.current.duration = v.duration || 0; };
+    if (v) {
+      v.addEventListener("play", onPlay);
+      v.addEventListener("pause", onPause);
+      v.addEventListener("ended", onEnded);
+      v.addEventListener("timeupdate", onTimeUpdate);
+      v.addEventListener("loadedmetadata", onLoaded);
+    }
+
     // Remove presença imediatamente quando o usuário sai (sendBeacon sobrevive ao unload)
     const removePresence = () => {
       const url = `${SUPABASE_URL}/rest/v1/site_presence?session_id=eq.${visitorId}`;
@@ -83,6 +119,13 @@ const Index = () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onLeave);
       window.removeEventListener("beforeunload", onLeave);
+      if (v) {
+        v.removeEventListener("play", onPlay);
+        v.removeEventListener("pause", onPause);
+        v.removeEventListener("ended", onEnded);
+        v.removeEventListener("timeupdate", onTimeUpdate);
+        v.removeEventListener("loadedmetadata", onLoaded);
+      }
     };
   }, []);
 
@@ -137,6 +180,7 @@ const Index = () => {
           <div className="relative rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
             <div className="aspect-video">
               <video
+                ref={videoRef}
                 src={VIDEO_URL}
                 controls
                 controlsList="nodownload"
