@@ -65,6 +65,36 @@ export type Database = {
         }
         Relationships: []
       }
+      site_video_history: {
+        Row: {
+          created_at: string
+          id: string
+          session_id: string
+          status: string
+          user_agent: string | null
+          video_duration: number | null
+          video_seconds: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          session_id: string
+          status: string
+          user_agent?: string | null
+          video_duration?: number | null
+          video_seconds?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          session_id?: string
+          status?: string
+          user_agent?: string | null
+          video_duration?: number | null
+          video_seconds?: number | null
+        }
+        Relationships: []
+      }
       site_visits: {
         Row: {
           created_at: string
