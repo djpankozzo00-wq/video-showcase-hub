@@ -119,6 +119,13 @@ const Index = () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onLeave);
       window.removeEventListener("beforeunload", onLeave);
+      if (v) {
+        v.removeEventListener("play", onPlay);
+        v.removeEventListener("pause", onPause);
+        v.removeEventListener("ended", onEnded);
+        v.removeEventListener("timeupdate", onTimeUpdate);
+        v.removeEventListener("loadedmetadata", onLoaded);
+      }
     };
   }, []);
 
