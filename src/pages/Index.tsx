@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
 import { supabase } from "@/integrations/supabase/client";
