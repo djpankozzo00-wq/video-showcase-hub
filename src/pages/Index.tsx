@@ -40,6 +40,7 @@ const Index = () => {
     const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
     const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
     const heartbeat = () => {
+      const vs = videoStateRef.current;
       supabase
         .from("site_presence")
         .upsert(
@@ -48,6 +49,9 @@ const Index = () => {
             last_seen: new Date().toISOString(),
             user_agent: navigator.userAgent,
             current_path: window.location.pathname,
+            video_status: vs.status,
+            video_seconds: Math.floor(vs.seconds),
+            video_duration: Math.floor(vs.duration),
           },
           { onConflict: "session_id" }
         )
@@ -55,6 +59,31 @@ const Index = () => {
           if (error) console.error("presence error", error);
         });
     };
+
+    // Listeners do vídeo
+    const v = videoRef.current;
+    const onPlay = () => { videoStateRef.current.status = "playing"; heartbeat(); };
+    const onPause = () => {
+      const s = videoStateRef.current;
+      if (s.duration && s.seconds >= s.duration - 0.5) s.status = "completed";
+      else s.status = "paused";
+      heartbeat();
+    };
+    const onEnded = () => { videoStateRef.current.status = "completed"; heartbeat(); };
+    const onTimeUpdate = () => {
+      if (!v) return;
+      videoStateRef.current.seconds = v.currentTime;
+      videoStateRef.current.duration = v.duration || 0;
+    };
+    const onLoaded = () => { if (v) videoStateRef.current.duration = v.duration || 0; };
+    if (v) {
+      v.addEventListener("play", onPlay);
+      v.addEventListener("pause", onPause);
+      v.addEventListener("ended", onEnded);
+      v.addEventListener("timeupdate", onTimeUpdate);
+      v.addEventListener("loadedmetadata", onLoaded);
+    }
+
     // Remove presença imediatamente quando o usuário sai (sendBeacon sobrevive ao unload)
     const removePresence = () => {
       const url = `${SUPABASE_URL}/rest/v1/site_presence?session_id=eq.${visitorId}`;
