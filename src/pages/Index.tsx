@@ -62,14 +62,28 @@ const Index = () => {
 
     // Listeners do vídeo
     const v = videoRef.current;
+    const logHistory = (status: string) => {
+      const s = videoStateRef.current;
+      supabase
+        .from("site_video_history")
+        .insert({
+          session_id: visitorId!,
+          status,
+          video_seconds: Math.floor(s.seconds),
+          video_duration: Math.floor(s.duration),
+          user_agent: navigator.userAgent,
+        })
+        .then(({ error }) => { if (error) console.error("video history error", error); });
+    };
     const onPlay = () => { videoStateRef.current.status = "playing"; heartbeat(); };
     const onPause = () => {
       const s = videoStateRef.current;
       if (s.duration && s.seconds >= s.duration - 0.5) s.status = "completed";
       else s.status = "paused";
+      logHistory(s.status);
       heartbeat();
     };
-    const onEnded = () => { videoStateRef.current.status = "completed"; heartbeat(); };
+    const onEnded = () => { videoStateRef.current.status = "completed"; logHistory("completed"); heartbeat(); };
     const onTimeUpdate = () => {
       if (!v) return;
       videoStateRef.current.seconds = v.currentTime;
