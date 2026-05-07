@@ -205,6 +205,26 @@ const Index = () => {
           </div>
         </div>
 
+        <div className="w-full flex flex-col items-center gap-4">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
+            Tutorial <span className="text-primary">Básico</span>
+          </h2>
+          <div className="relative w-full">
+            <div className="absolute -inset-1 bg-primary/20 rounded-2xl blur-xl" />
+            <div className="relative rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
+              <div className="aspect-video">
+                <video
+                  src="/uploads/video-tutorial.mp4"
+                  controls
+                  controlsList="nodownload"
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="w-full h-full object-contain bg-background"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <a
           href={REDIRECT_URL}
           target="_blank"
