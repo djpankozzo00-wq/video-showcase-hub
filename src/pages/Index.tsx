@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
+import WhatsappIcon from "@/assets/whatsapp-icon.png";
 import { supabase } from "@/integrations/supabase/client";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -262,11 +263,9 @@ const Index = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Suporte WhatsApp"
-        className="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg ring-1 ring-black/5 hover:scale-110 transition-transform"
+        className="fixed bottom-5 right-5 z-50 w-12 h-12 flex items-center justify-center hover:scale-110 transition-transform"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" className="w-6 h-6" fill="currentColor">
-          <path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 01-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.49-1.46-2.18-.156-.346.143-.557.439-.844.213-.205.488-.51.671-.738.187-.232.335-.473.193-.751-.142-.279-.726-1.78-1.018-2.45-.291-.671-.554-.609-.715-.609-.156 0-.342-.001-.527-.013-.187-.012-.49.072-.747.359-.257.288-.98.967-.98 2.358 0 1.391 1.011 2.736 1.155 2.928.144.192 1.984 3.144 4.848 4.395.677.292 1.205.466 1.616.597.679.215 1.297.183 1.785.111.544-.082 1.676-.683 1.913-1.342.236-.659.236-1.226.165-1.342-.07-.117-.26-.184-.547-.32m-5.04 6.838h-.004a9.87 9.87 0 01-5.031-1.378l-.36-.214-3.742.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.436-9.884 9.889-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.992c-.002 5.45-4.434 9.886-9.886 9.886m8.413-18.297A11.815 11.815 0 0014.067 2.5C7.534 2.5 2.214 7.82 2.211 14.354c0 2.087.546 4.124 1.583 5.918L2.111 26.5l6.354-1.667a11.84 11.84 0 005.652 1.439h.005c6.532 0 11.853-5.32 11.856-11.854a11.793 11.793 0 00-3.473-8.39"/>
-        </svg>
+        <img src={WhatsappIcon} alt="WhatsApp" className="w-12 h-12 object-contain drop-shadow-lg" />
       </a>
 
       {/* Footer */}
