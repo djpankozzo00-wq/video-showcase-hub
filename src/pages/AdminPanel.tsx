@@ -39,17 +39,24 @@ const AdminPanel = () => {
     const now = Date.now();
     const since30s = new Date(now - 6 * 1000).toISOString();
     const since5m = new Date(now - 5 * 60 * 1000).toISOString();
-    const [online, active, viewers] = await Promise.all([
+    const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const [online, active, viewers, visits] = await Promise.all([
       supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since30s),
       supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since5m),
       supabase.from("site_presence")
         .select("session_id, video_status, video_seconds, video_duration, last_seen")
         .gte("last_seen", since5m)
         .order("last_seen", { ascending: false }),
+      supabase.from("site_visits")
+        .select("id, event_type, session_id, user_agent, created_at")
+        .gte("created_at", since24)
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     setOnlineNow(online.count ?? 0);
     setVisitsLiveWindow(active.count ?? 0);
     setVideoViewers((viewers.data ?? []) as any);
+    setVisitsHistory((visits.data ?? []) as any);
     setLastUpdated(new Date());
   };
 
