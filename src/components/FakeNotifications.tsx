@@ -56,10 +56,14 @@ const FakeNotifications = () => {
     const usados = new Set<string>();
     let timeout: ReturnType<typeof setTimeout>;
     let hideTimeout: ReturnType<typeof setTimeout>;
+    let primeira = true;
 
     const agendar = () => {
-      // entre 3 segundos e 1 hora
-      const delay = Math.floor(Math.random() * (3600_000 - 3000)) + 3000;
+      // Primeira aparece rápido (3-8s); depois entre 3s e 1h
+      const delay = primeira
+        ? Math.floor(Math.random() * 5000) + 3000
+        : Math.floor(Math.random() * (3600_000 - 3000)) + 3000;
+      primeira = false;
       timeout = setTimeout(() => {
         const disponiveis = ESTABELECIMENTOS.filter((e) => !usados.has(e));
         if (disponiveis.length === 0) return;
@@ -67,7 +71,6 @@ const FakeNotifications = () => {
         usados.add(estab);
         const cidade = CIDADES[Math.floor(Math.random() * CIDADES.length)];
         const plano = PLANOS[Math.floor(Math.random() * PLANOS.length)];
-        // entre 15 e 90 dias
         const dias = Math.floor(Math.random() * (90 - 15 + 1)) + 15;
         setNotif({ id: Date.now(), estab, cidade, plano, tempo: formatTempo(dias) });
         hideTimeout = setTimeout(() => setNotif(null), 4000);
