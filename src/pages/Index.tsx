@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
 import WhatsappIcon from "@/assets/whatsapp-icon.png";
+import FakeNotifications from "@/components/FakeNotifications";
 import { supabase } from "@/integrations/supabase/client";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -256,6 +257,8 @@ const Index = () => {
           <img src={QRlogo} alt="Baixar aplicativo ComandaFácil" className="w-48 h-auto" />
         </a>
       </section>
+
+      <FakeNotifications />
 
       {/* Floating WhatsApp */}
       <a
