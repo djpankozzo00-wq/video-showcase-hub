@@ -432,9 +432,57 @@ const AdminPanel = () => {
           )}
         </div>
 
+        {/* Histórico de visitas (24h) — tempo real */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-primary" />
+            <Users className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Histórico de visitas — últimas 24h</h2>
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-muted-foreground"}`} />
+              ao vivo
+            </span>
+            <span className="ml-auto text-xs text-muted-foreground">{visitsHistory.length} eventos</span>
+          </div>
+          {visitsHistory.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma visita nas últimas 24h.</p>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-auto">
+              {visitsHistory.map((e) => {
+                const labelMap: Record<string, string> = {
+                  visit: "Visita",
+                  click_access_site: 'Clique "Acessar site"',
+                  click_qr_apk: "Clique no QR (APK)",
+                };
+                const label = labelMap[e.event_type] || e.event_type;
+                const Icon = e.event_type === "visit" ? Users : e.event_type === "click_qr_apk" ? QrCode : MousePointerClick;
+                const color = e.event_type === "visit" ? "text-primary" : e.event_type === "click_qr_apk" ? "text-blue-500" : "text-green-500";
+                return (
+                  <div key={e.id} className="rounded-lg bg-secondary p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`flex items-center gap-1.5 text-xs font-semibold ${color}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                        {label}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(e.created_at).toLocaleString("pt-BR")}
+                      </div>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <div className="text-[10px] text-muted-foreground font-mono truncate">
+                        {(e.session_id ?? "").slice(0, 8)}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate max-w-[60%] text-right">
+                        {e.user_agent ?? ""}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
             <h2 className="text-sm font-medium text-foreground">Visitas e cliques — últimos 7 dias</h2>
           </div>
           <div className="w-full h-64">
