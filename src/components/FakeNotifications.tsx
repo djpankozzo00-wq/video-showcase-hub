@@ -59,30 +59,42 @@ const FakeNotifications = () => {
     let hideTimeout: ReturnType<typeof setTimeout>;
     let primeira = true;
 
+    const mostrar = () => {
+      const disponiveis = ESTABELECIMENTOS.filter((e) => !usados.has(e));
+      if (disponiveis.length === 0) return;
+      const estab = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+      usados.add(estab);
+      const cidade = CIDADES[Math.floor(Math.random() * CIDADES.length)];
+      const plano = PLANOS[Math.floor(Math.random() * PLANOS.length)];
+      const dias = Math.floor(Math.random() * (90 - 15 + 1)) + 15;
+      setNotif({ id: Date.now(), estab, cidade, plano, tempo: formatTempo(dias) });
+      clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(() => setNotif(null), 4000);
+    };
+
     const agendar = () => {
-      // Primeira aparece rápido (3-8s); depois entre 3s e 1h
       const delay = primeira
         ? Math.floor(Math.random() * 5000) + 3000
         : Math.floor(Math.random() * (3600_000 - 3000)) + 3000;
       primeira = false;
       timeout = setTimeout(() => {
-        const disponiveis = ESTABELECIMENTOS.filter((e) => !usados.has(e));
-        if (disponiveis.length === 0) return;
-        const estab = disponiveis[Math.floor(Math.random() * disponiveis.length)];
-        usados.add(estab);
-        const cidade = CIDADES[Math.floor(Math.random() * CIDADES.length)];
-        const plano = PLANOS[Math.floor(Math.random() * PLANOS.length)];
-        const dias = Math.floor(Math.random() * (90 - 15 + 1)) + 15;
-        setNotif({ id: Date.now(), estab, cidade, plano, tempo: formatTempo(dias) });
-        hideTimeout = setTimeout(() => setNotif(null), 4000);
+        mostrar();
         agendar();
       }, delay);
     };
 
     agendar();
+
+    // Canal realtime: admin pode disparar manualmente
+    const channel = supabase
+      .channel("fake-notifications")
+      .on("broadcast", { event: "show" }, () => mostrar())
+      .subscribe();
+
     return () => {
       clearTimeout(timeout);
       clearTimeout(hideTimeout);
+      supabase.removeChannel(channel);
     };
   }, []);
 
