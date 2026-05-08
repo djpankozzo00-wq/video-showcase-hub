@@ -24,6 +24,7 @@ const AdminPanel = () => {
   const [chartData, setChartData] = useState<Array<{ day: string; visitas: number; acessar: number; qr: number }>>([]);
   const [videoViewers, setVideoViewers] = useState<Array<{ session_id: string; video_status: string | null; video_seconds: number | null; video_duration: number | null; last_seen: string }>>([]);
   const [videoHistory, setVideoHistory] = useState<Array<{ id: string; session_id: string; status: string; video_seconds: number | null; video_duration: number | null; created_at: string }>>([]);
+  const [visitsHistory, setVisitsHistory] = useState<Array<{ id: string; event_type: string; session_id: string | null; user_agent: string | null; created_at: string }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -38,17 +39,24 @@ const AdminPanel = () => {
     const now = Date.now();
     const since30s = new Date(now - 6 * 1000).toISOString();
     const since5m = new Date(now - 5 * 60 * 1000).toISOString();
-    const [online, active, viewers] = await Promise.all([
+    const since24 = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const [online, active, viewers, visits] = await Promise.all([
       supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since30s),
       supabase.from("site_presence").select("*", { count: "exact", head: true }).gte("last_seen", since5m),
       supabase.from("site_presence")
         .select("session_id, video_status, video_seconds, video_duration, last_seen")
         .gte("last_seen", since5m)
         .order("last_seen", { ascending: false }),
+      supabase.from("site_visits")
+        .select("id, event_type, session_id, user_agent, created_at")
+        .gte("created_at", since24)
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     setOnlineNow(online.count ?? 0);
     setVisitsLiveWindow(active.count ?? 0);
     setVideoViewers((viewers.data ?? []) as any);
+    setVisitsHistory((visits.data ?? []) as any);
     setLastUpdated(new Date());
   };
 
@@ -416,6 +424,56 @@ const AdminPanel = () => {
                     </div>
                     <div className="mt-2 h-1.5 w-full bg-background rounded-full overflow-hidden">
                       <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Histórico de visitas (24h) — tempo real */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Histórico de visitas — últimas 24h</h2>
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className={`w-2 h-2 rounded-full ${autoRefresh ? "bg-green-500 animate-pulse" : "bg-muted-foreground"}`} />
+              ao vivo
+            </span>
+            <span className="ml-auto text-xs text-muted-foreground">{visitsHistory.length} eventos</span>
+          </div>
+          {visitsHistory.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma visita nas últimas 24h.</p>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-auto">
+              {visitsHistory.map((e) => {
+                const labelMap: Record<string, string> = {
+                  visit: "Visita",
+                  click_access_site: 'Clique "Acessar site"',
+                  click_qr_apk: "Clique no QR (APK)",
+                };
+                const label = labelMap[e.event_type] || e.event_type;
+                const Icon = e.event_type === "visit" ? Users : e.event_type === "click_qr_apk" ? QrCode : MousePointerClick;
+                const color = e.event_type === "visit" ? "text-primary" : e.event_type === "click_qr_apk" ? "text-blue-500" : "text-green-500";
+                return (
+                  <div key={e.id} className="rounded-lg bg-secondary p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`flex items-center gap-1.5 text-xs font-semibold ${color}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                        {label}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(e.created_at).toLocaleString("pt-BR")}
+                      </div>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <div className="text-[10px] text-muted-foreground font-mono truncate">
+                        {(e.session_id ?? "").slice(0, 8)}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate max-w-[60%] text-right">
+                        {e.user_agent ?? ""}
+                      </div>
                     </div>
                   </div>
                 );
