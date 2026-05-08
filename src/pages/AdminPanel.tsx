@@ -483,6 +483,8 @@ const AdminPanel = () => {
         </div>
 
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-primary" />
             <h2 className="text-sm font-medium text-foreground">Visitas e cliques — últimos 7 dias</h2>
           </div>
           <div className="w-full h-64">
