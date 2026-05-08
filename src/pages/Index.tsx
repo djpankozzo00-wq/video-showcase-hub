@@ -258,6 +258,8 @@ const Index = () => {
         </a>
       </section>
 
+      <FakeNotifications />
+
       {/* Floating WhatsApp */}
       <a
         href="https://wa.me/557799927624"
