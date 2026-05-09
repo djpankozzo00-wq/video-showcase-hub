@@ -432,15 +432,34 @@ const AdminPanel = () => {
           )}
         </div>
 
-        {/* Disparar notificação fake */}
+        {/* Disparar notificação fake — planos pagos */}
         <div className="bg-card border border-border rounded-xl p-6 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-medium text-foreground">Notificações fake no site</h2>
+            <h2 className="text-sm font-medium text-foreground">Notificações fake — planos pagos</h2>
             <p className="text-xs text-muted-foreground mt-1">Modo automático já está ativo. Clique para disparar uma agora.</p>
           </div>
           <button
             onClick={async () => {
               const ch = supabase.channel("fake-notifications");
+              await ch.subscribe();
+              await ch.send({ type: "broadcast", event: "show", payload: {} });
+              setTimeout(() => supabase.removeChannel(ch), 500);
+            }}
+            className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 transition"
+          >
+            Disparar agora
+          </button>
+        </div>
+
+        {/* Disparar notificação fake — trial 15 dias grátis */}
+        <div className="bg-card border border-border rounded-xl p-6 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-medium text-foreground">Notificações fake — 15 dias grátis</h2>
+            <p className="text-xs text-muted-foreground mt-1">Modo automático já está ativo. Clique para disparar uma agora.</p>
+          </div>
+          <button
+            onClick={async () => {
+              const ch = supabase.channel("fake-trial-notifications");
               await ch.subscribe();
               await ch.send({ type: "broadcast", event: "show", payload: {} });
               setTimeout(() => supabase.removeChannel(ch), 500);

@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
 import WhatsappIcon from "@/assets/whatsapp-icon.png";
 import FakeNotifications from "@/components/FakeNotifications";
+import FakeTrialNotifications from "@/components/FakeTrialNotifications";
 import { supabase } from "@/integrations/supabase/client";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -259,6 +260,7 @@ const Index = () => {
       </section>
 
       <FakeNotifications />
+      <FakeTrialNotifications />
 
       {/* Floating WhatsApp */}
       <a
