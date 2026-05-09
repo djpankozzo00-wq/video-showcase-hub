@@ -14,11 +14,20 @@ const FakeWhatsappNotifications = () => {
     let hideTimeout: ReturnType<typeof setTimeout>;
     let primeira = true;
 
-    const mostrar = () => {
+    const _mostrar = () => {
       setKey(Date.now());
       setVisible(true);
+      markFakeNotifShown();
       clearTimeout(hideTimeout);
       hideTimeout = setTimeout(() => setVisible(false), 4000);
+    };
+
+    const mostrar = () => {
+      if (canShowFakeNotif()) _mostrar();
+      else {
+        clearTimeout(timeout);
+        timeout = setTimeout(_mostrar, msUntilNextSlot() + 200);
+      }
     };
 
     const agendar = () => {
