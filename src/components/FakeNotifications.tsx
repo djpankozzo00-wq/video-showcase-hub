@@ -60,7 +60,7 @@ const FakeNotifications = () => {
     let hideTimeout: ReturnType<typeof setTimeout>;
     let primeira = true;
 
-    const mostrar = () => {
+    const _mostrar = () => {
       const disponiveis = ESTABELECIMENTOS.filter((e) => !usados.has(e));
       if (disponiveis.length === 0) return;
       const estab = disponiveis[Math.floor(Math.random() * disponiveis.length)];
@@ -69,8 +69,17 @@ const FakeNotifications = () => {
       const plano = PLANOS[Math.floor(Math.random() * PLANOS.length)];
       const dias = Math.floor(Math.random() * (90 - 15 + 1)) + 15;
       setNotif({ id: Date.now(), estab, cidade, plano, tempo: formatTempo(dias) });
+      markFakeNotifShown();
       clearTimeout(hideTimeout);
       hideTimeout = setTimeout(() => setNotif(null), 4000);
+    };
+
+    const mostrar = () => {
+      if (canShowFakeNotif()) _mostrar();
+      else {
+        clearTimeout(timeout);
+        timeout = setTimeout(_mostrar, msUntilNextSlot() + 200);
+      }
     };
 
     const agendar = () => {
