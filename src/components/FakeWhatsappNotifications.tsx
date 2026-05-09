@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-const WHATSAPP_URL = "https://wa.me/5577999276240";
+const WHATSAPP_URL = "https://wa.me/557799927624";
 
 const FakeWhatsappNotifications = () => {
   const [visible, setVisible] = useState(false);

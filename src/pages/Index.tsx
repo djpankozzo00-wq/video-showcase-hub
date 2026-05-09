@@ -5,6 +5,7 @@ import QRlogo from "@/assets/QRlogo.png";
 import WhatsappIcon from "@/assets/whatsapp-icon.png";
 import FakeNotifications from "@/components/FakeNotifications";
 import FakeTrialNotifications from "@/components/FakeTrialNotifications";
+import FakeWhatsappNotifications from "@/components/FakeWhatsappNotifications";
 import { supabase } from "@/integrations/supabase/client";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -261,6 +262,7 @@ const Index = () => {
 
       <FakeNotifications />
       <FakeTrialNotifications />
+      <FakeWhatsappNotifications />
 
       {/* Floating WhatsApp */}
       <a
