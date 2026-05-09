@@ -54,17 +54,25 @@ const FakeTrialNotifications = () => {
     let hideTimeout: ReturnType<typeof setTimeout>;
     let primeira = true;
 
-    const mostrar = () => {
+    const _mostrar = () => {
       const disponiveis = ESTABELECIMENTOS.filter((e) => !usados.has(e));
       if (disponiveis.length === 0) return;
       const estab = disponiveis[Math.floor(Math.random() * disponiveis.length)];
       usados.add(estab);
       const cidade = CIDADES[Math.floor(Math.random() * CIDADES.length)];
-      // entre 1 min e 3 dias atrás
       const min = Math.floor(Math.random() * (3 * 24 * 60 - 1)) + 1;
       setNotif({ id: Date.now(), estab, cidade, tempo: formatTempo(min) });
+      markFakeNotifShown();
       clearTimeout(hideTimeout);
       hideTimeout = setTimeout(() => setNotif(null), 4000);
+    };
+
+    const mostrar = () => {
+      if (canShowFakeNotif()) _mostrar();
+      else {
+        clearTimeout(timeout);
+        timeout = setTimeout(_mostrar, msUntilNextSlot() + 200);
+      }
     };
 
     const agendar = () => {
