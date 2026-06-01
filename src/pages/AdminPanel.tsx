@@ -49,7 +49,7 @@ const AdminPanel = () => {
         .gte("last_seen", since5m)
         .order("last_seen", { ascending: false }),
       supabase.from("site_visits")
-        .select("id, event_type, session_id, user_agent, created_at")
+        .select("id, event_type, session_id, user_agent, created_at, ip, city, region, country, country_code, latitude, longitude, timezone, org")
         .gte("created_at", since24)
         .order("created_at", { ascending: false })
         .limit(200),
