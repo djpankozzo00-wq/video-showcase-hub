@@ -23,21 +23,66 @@ const Index = () => {
   useEffect(() => {
     const VISITOR_KEY = "site_visitor_id";
     const COUNTED_KEY = "site_visitor_counted";
+    const GEO_KEY = "site_visitor_geo";
     let visitorId = localStorage.getItem(VISITOR_KEY);
     if (!visitorId) {
       visitorId = crypto.randomUUID();
       localStorage.setItem(VISITOR_KEY, visitorId);
     }
     sessionStorage.setItem("site_visit_session", visitorId);
+
+    // Cache de geolocalização por IP (24h)
+    type Geo = {
+      ip?: string; city?: string; region?: string; country?: string; country_code?: string;
+      latitude?: number; longitude?: number; timezone?: string; org?: string;
+    };
+    let geo: Geo = {};
+    try {
+      const cached = localStorage.getItem(GEO_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.ts && Date.now() - parsed.ts < 24 * 60 * 60 * 1000) {
+          geo = parsed.data || {};
+        }
+      }
+    } catch {}
+
+    const fetchGeo = async (): Promise<Geo> => {
+      if (geo && geo.city) return geo;
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        if (!res.ok) return {};
+        const d = await res.json();
+        const g: Geo = {
+          ip: d.ip,
+          city: d.city,
+          region: d.region,
+          country: d.country_name,
+          country_code: d.country_code,
+          latitude: d.latitude,
+          longitude: d.longitude,
+          timezone: d.timezone,
+          org: d.org,
+        };
+        try { localStorage.setItem(GEO_KEY, JSON.stringify({ ts: Date.now(), data: g })); } catch {}
+        geo = g;
+        return g;
+      } catch {
+        return {};
+      }
+    };
+
     // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
     if (!localStorage.getItem(COUNTED_KEY)) {
       localStorage.setItem(COUNTED_KEY, "1");
-      supabase
-        .from("site_visits")
-        .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit" })
-        .then(({ error }) => {
-          if (error) console.error("visit log error", error);
-        });
+      fetchGeo().then((g) => {
+        supabase
+          .from("site_visits")
+          .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit", ...g })
+          .then(({ error }) => {
+            if (error) console.error("visit log error", error);
+          });
+      });
     }
 
     // Heartbeat de presença em tempo real (quem está no site agora)
@@ -56,6 +101,7 @@ const Index = () => {
             video_status: vs.status,
             video_seconds: Math.floor(vs.seconds),
             video_duration: Math.floor(vs.duration),
+            ...geo,
           },
           { onConflict: "session_id" }
         )
@@ -63,6 +109,9 @@ const Index = () => {
           if (error) console.error("presence error", error);
         });
     };
+
+    // Garante geo antes do primeiro heartbeat
+    fetchGeo();
 
     // Listeners do vídeo
     const v = videoRef.current;
@@ -149,9 +198,17 @@ const Index = () => {
 
   const trackEvent = (event_type: string) => {
     const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
+    let geo: any = {};
+    try {
+      const cached = localStorage.getItem("site_visitor_geo");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.data) geo = parsed.data;
+      }
+    } catch {}
     supabase
       .from("site_visits")
-      .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type })
+      .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type, ...geo })
       .then(({ error }) => {
         if (error) console.error("event log error", error);
       });
