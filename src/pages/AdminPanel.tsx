@@ -24,7 +24,8 @@ const AdminPanel = () => {
   const [chartData, setChartData] = useState<Array<{ day: string; visitas: number; acessar: number; qr: number }>>([]);
   const [videoViewers, setVideoViewers] = useState<Array<{ session_id: string; video_status: string | null; video_seconds: number | null; video_duration: number | null; last_seen: string }>>([]);
   const [videoHistory, setVideoHistory] = useState<Array<{ id: string; session_id: string; status: string; video_seconds: number | null; video_duration: number | null; created_at: string }>>([]);
-  const [visitsHistory, setVisitsHistory] = useState<Array<{ id: string; event_type: string; session_id: string | null; user_agent: string | null; created_at: string }>>([]);
+  const [visitsHistory, setVisitsHistory] = useState<Array<{ id: string; event_type: string; session_id: string | null; user_agent: string | null; created_at: string; ip: string | null; city: string | null; region: string | null; country: string | null; country_code: string | null; latitude: number | null; longitude: number | null; timezone: string | null; org: string | null }>>([]);
+  const [selectedVisit, setSelectedVisit] = useState<any | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
