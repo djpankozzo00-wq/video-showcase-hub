@@ -198,9 +198,17 @@ const Index = () => {
 
   const trackEvent = (event_type: string) => {
     const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
+    let geo: any = {};
+    try {
+      const cached = localStorage.getItem("site_visitor_geo");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.data) geo = parsed.data;
+      }
+    } catch {}
     supabase
       .from("site_visits")
-      .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type })
+      .insert({ session_id: sessionId, user_agent: navigator.userAgent, event_type, ...geo })
       .then(({ error }) => {
         if (error) console.error("event log error", error);
       });
