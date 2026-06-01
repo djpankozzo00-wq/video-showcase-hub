@@ -16,27 +16,54 @@ export type Database = {
     Tables: {
       site_presence: {
         Row: {
+          city: string | null
+          country: string | null
+          country_code: string | null
           current_path: string | null
+          ip: string | null
           last_seen: string
+          latitude: number | null
+          longitude: number | null
+          org: string | null
+          region: string | null
           session_id: string
+          timezone: string | null
           user_agent: string | null
           video_duration: number | null
           video_seconds: number | null
           video_status: string | null
         }
         Insert: {
+          city?: string | null
+          country?: string | null
+          country_code?: string | null
           current_path?: string | null
+          ip?: string | null
           last_seen?: string
+          latitude?: number | null
+          longitude?: number | null
+          org?: string | null
+          region?: string | null
           session_id: string
+          timezone?: string | null
           user_agent?: string | null
           video_duration?: number | null
           video_seconds?: number | null
           video_status?: string | null
         }
         Update: {
+          city?: string | null
+          country?: string | null
+          country_code?: string | null
           current_path?: string | null
+          ip?: string | null
           last_seen?: string
+          latitude?: number | null
+          longitude?: number | null
+          org?: string | null
+          region?: string | null
           session_id?: string
+          timezone?: string | null
           user_agent?: string | null
           video_duration?: number | null
           video_seconds?: number | null
@@ -97,24 +124,51 @@ export type Database = {
       }
       site_visits: {
         Row: {
+          city: string | null
+          country: string | null
+          country_code: string | null
           created_at: string
           event_type: string
           id: string
+          ip: string | null
+          latitude: number | null
+          longitude: number | null
+          org: string | null
+          region: string | null
           session_id: string | null
+          timezone: string | null
           user_agent: string | null
         }
         Insert: {
+          city?: string | null
+          country?: string | null
+          country_code?: string | null
           created_at?: string
           event_type?: string
           id?: string
+          ip?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          org?: string | null
+          region?: string | null
           session_id?: string | null
+          timezone?: string | null
           user_agent?: string | null
         }
         Update: {
+          city?: string | null
+          country?: string | null
+          country_code?: string | null
           created_at?: string
           event_type?: string
           id?: string
+          ip?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          org?: string | null
+          region?: string | null
           session_id?: string | null
+          timezone?: string | null
           user_agent?: string | null
         }
         Relationships: []
