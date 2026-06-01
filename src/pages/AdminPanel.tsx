@@ -515,8 +515,14 @@ const AdminPanel = () => {
                 const label = labelMap[e.event_type] || e.event_type;
                 const Icon = e.event_type === "visit" ? Users : e.event_type === "click_qr_apk" ? QrCode : MousePointerClick;
                 const color = e.event_type === "visit" ? "text-primary" : e.event_type === "click_qr_apk" ? "text-blue-500" : "text-green-500";
+                const locationParts = [e.city, e.region, e.country_code || e.country].filter(Boolean);
+                const locationLabel = locationParts.length ? locationParts.join(", ") : "Localização desconhecida";
                 return (
-                  <div key={e.id} className="rounded-lg bg-secondary p-3">
+                  <button
+                    key={e.id}
+                    onClick={() => setSelectedVisit(e)}
+                    className="w-full text-left rounded-lg bg-secondary p-3 hover:brightness-110 hover:ring-1 hover:ring-primary/40 transition-all"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <div className={`flex items-center gap-1.5 text-xs font-semibold ${color}`}>
                         <Icon className="w-3.5 h-3.5" />
@@ -526,20 +532,86 @@ const AdminPanel = () => {
                         {new Date(e.created_at).toLocaleString("pt-BR")}
                       </div>
                     </div>
+                    <div className="mt-1.5 flex items-center gap-1.5 text-xs text-foreground">
+                      <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <span className="truncate">{locationLabel}</span>
+                    </div>
                     <div className="mt-1 flex items-center justify-between gap-2">
                       <div className="text-[10px] text-muted-foreground font-mono truncate">
-                        {(e.session_id ?? "").slice(0, 8)}
+                        {(e.session_id ?? "").slice(0, 8)} {e.ip ? `· ${e.ip}` : ""}
                       </div>
-                      <div className="text-[10px] text-muted-foreground truncate max-w-[60%] text-right">
+                      <div className="text-[10px] text-muted-foreground truncate max-w-[50%] text-right">
                         {e.user_agent ?? ""}
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
           )}
         </div>
+
+        {/* Modal de detalhes da visita */}
+        {selectedVisit && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            onClick={() => setSelectedVisit(null)}
+          >
+            <div
+              className="bg-card border border-border rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-auto"
+              onClick={(ev) => ev.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-primary" />
+                    Detalhes da visita
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(selectedVisit.created_at).toLocaleString("pt-BR")}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedVisit(null)}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="space-y-2 text-sm">
+                {[
+                  ["Evento", selectedVisit.event_type],
+                  ["Cidade", selectedVisit.city],
+                  ["Estado / Região", selectedVisit.region],
+                  ["País", selectedVisit.country],
+                  ["Código país", selectedVisit.country_code],
+                  ["IP", selectedVisit.ip],
+                  ["Provedor", selectedVisit.org],
+                  ["Fuso horário", selectedVisit.timezone],
+                  ["Coordenadas", selectedVisit.latitude && selectedVisit.longitude ? `${selectedVisit.latitude}, ${selectedVisit.longitude}` : null],
+                  ["Sessão", selectedVisit.session_id],
+                  ["Navegador", selectedVisit.user_agent],
+                ].map(([k, v]) => (
+                  <div key={k as string} className="flex flex-col gap-0.5 border-b border-border pb-2 last:border-0">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{k}</span>
+                    <span className="text-foreground break-words">{v || <span className="text-muted-foreground italic">—</span>}</span>
+                  </div>
+                ))}
+                {selectedVisit.latitude && selectedVisit.longitude && (
+                  <a
+                    href={`https://www.google.com/maps?q=${selectedVisit.latitude},${selectedVisit.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:brightness-110 transition"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Ver no Google Maps
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
