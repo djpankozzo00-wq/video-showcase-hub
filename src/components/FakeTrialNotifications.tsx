@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { canShowFakeNotif, markFakeNotifShown, msUntilNextSlot } from "./fakeNotifQueue";
+import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
 
 const ESTABELECIMENTOS = [
   "Bar do Tonho", "Restaurante Sabor Mineiro", "Pizzaria Nápoli Real", "Lanchonete do Pedro",
@@ -67,13 +67,7 @@ const FakeTrialNotifications = () => {
       hideTimeout = setTimeout(() => setNotif(null), 4000);
     };
 
-    const mostrar = () => {
-      if (canShowFakeNotif()) _mostrar();
-      else {
-        clearTimeout(timeout);
-        timeout = setTimeout(_mostrar, msUntilNextSlot() + 200);
-      }
-    };
+    const mostrar = () => _mostrar();
 
     const agendar = () => {
       const delay = primeira
@@ -81,7 +75,8 @@ const FakeTrialNotifications = () => {
         : Math.floor(Math.random() * (3600_000 - 3000)) + 3000;
       primeira = false;
       timeout = setTimeout(() => {
-        mostrar();
+        const wait = reserveNextSlot();
+        timeout = setTimeout(_mostrar, wait);
         agendar();
       }, delay);
     };

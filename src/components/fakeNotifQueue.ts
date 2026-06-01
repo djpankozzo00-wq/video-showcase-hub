@@ -1,16 +1,27 @@
 // Coordena as notificações fake para não aparecerem todas ao mesmo tempo.
-// Cada notificação fica visível ~4s e exige um intervalo mínimo desde a última.
+// Reserva slots futuros para evitar que múltiplas notificações disparem juntas
+// após o intervalo mínimo expirar.
 
 const MIN_GAP_MS = 12000; // 12s mínimo entre notificações diferentes
-let lastShown = 0;
+let nextAvailable = 0;
 
-export const canShowFakeNotif = () => Date.now() - lastShown >= MIN_GAP_MS;
+export const canShowFakeNotif = () => Date.now() >= nextAvailable;
 
 export const markFakeNotifShown = () => {
-  lastShown = Date.now();
+  nextAvailable = Date.now() + MIN_GAP_MS;
+};
+
+// Reserva o próximo slot livre e devolve quantos ms faltam até ele.
+// Use quando precisar reagendar uma notificação que não pôde aparecer agora.
+export const reserveNextSlot = () => {
+  const now = Date.now();
+  const target = Math.max(nextAvailable, now);
+  const wait = target - now;
+  nextAvailable = target + MIN_GAP_MS;
+  return wait;
 };
 
 export const msUntilNextSlot = () => {
-  const diff = MIN_GAP_MS - (Date.now() - lastShown);
+  const diff = nextAvailable - Date.now();
   return diff > 0 ? diff : 0;
 };

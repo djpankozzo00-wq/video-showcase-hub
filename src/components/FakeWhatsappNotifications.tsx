@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { canShowFakeNotif, markFakeNotifShown, msUntilNextSlot } from "./fakeNotifQueue";
+import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
 
 const WHATSAPP_URL = "https://wa.me/557799927624";
 
@@ -22,13 +22,7 @@ const FakeWhatsappNotifications = () => {
       hideTimeout = setTimeout(() => setVisible(false), 4000);
     };
 
-    const mostrar = () => {
-      if (canShowFakeNotif()) _mostrar();
-      else {
-        clearTimeout(timeout);
-        timeout = setTimeout(_mostrar, msUntilNextSlot() + 200);
-      }
-    };
+    const mostrar = () => _mostrar();
 
     const agendar = () => {
       const delay = primeira
@@ -36,7 +30,8 @@ const FakeWhatsappNotifications = () => {
         : Math.floor(Math.random() * (3600_000 - 3000)) + 3000;
       primeira = false;
       timeout = setTimeout(() => {
-        mostrar();
+        const wait = reserveNextSlot();
+        timeout = setTimeout(_mostrar, wait);
         agendar();
       }, delay);
     };
