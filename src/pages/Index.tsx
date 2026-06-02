@@ -1,6 +1,6 @@
 
-import { useEffect, useRef } from "react";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, MapPin } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
 import WhatsappIcon from "@/assets/whatsapp-icon.png";
 import FakeNotifications from "@/components/FakeNotifications";
