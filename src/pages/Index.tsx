@@ -1,6 +1,6 @@
 
-import { useEffect, useRef } from "react";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, MapPin } from "lucide-react";
 import QRlogo from "@/assets/QRlogo.png";
 import WhatsappIcon from "@/assets/whatsapp-icon.png";
 import FakeNotifications from "@/components/FakeNotifications";
@@ -14,6 +14,7 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const videoStateRef = useRef<{ status: string; seconds: number; duration: number }>({
     status: "not_started",
     seconds: 0,
@@ -148,7 +149,9 @@ const Index = () => {
     };
 
     // Garante geo antes do primeiro heartbeat
-    fetchGeo();
+    fetchGeo().then((g) => {
+      if (g && (g.city || g.region)) setUserLocation({ city: g.city, region: g.region });
+    });
 
     // Listeners do vídeo
     const v = videoRef.current;
@@ -282,6 +285,15 @@ const Index = () => {
           <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
             O ComandaFácil transforma a gestão de comandas do seu estabelecimento — mais agilidade, menos erro e controle total na palma da mão.
           </p>
+          {(userLocation.city || userLocation.region) && (
+            <div className="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-400 text-sm font-semibold shadow-sm">
+              <MapPin className="w-4 h-4" />
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                Disponível em {[userLocation.city, userLocation.region].filter(Boolean).join(" - ")}
+              </span>
+            </div>
+          )}
         </div>
       </section>
 
