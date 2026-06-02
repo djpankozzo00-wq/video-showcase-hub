@@ -47,29 +47,66 @@ const Index = () => {
       }
     } catch {}
 
+    const saveGeo = (g: Geo) => {
+      try { localStorage.setItem(GEO_KEY, JSON.stringify({ ts: Date.now(), data: g })); } catch {}
+      geo = g;
+    };
+
+    const reverseGeocode = async (lat: number, lon: number): Promise<Partial<Geo>> => {
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`);
+        if (!r.ok) return {};
+        const d = await r.json();
+        const a = d.address || {};
+        return {
+          city: a.city || a.town || a.village || a.municipality || a.county,
+          region: a.state,
+          country: a.country,
+          country_code: (a.country_code || "").toUpperCase(),
+        };
+      } catch { return {}; }
+    };
+
+    const fetchPreciseGeo = (): Promise<Geo | null> => {
+      return new Promise((resolve) => {
+        if (!("geolocation" in navigator)) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            const rev = await reverseGeocode(latitude, longitude);
+            const g: Geo = { ...geo, latitude, longitude, ...rev };
+            saveGeo(g);
+            resolve(g);
+          },
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }
+        );
+      });
+    };
+
     const fetchGeo = async (): Promise<Geo> => {
       if (geo && geo.city) return geo;
       try {
         const res = await fetch("https://ipapi.co/json/");
-        if (!res.ok) return {};
-        const d = await res.json();
-        const g: Geo = {
-          ip: d.ip,
-          city: d.city,
-          region: d.region,
-          country: d.country_name,
-          country_code: d.country_code,
-          latitude: d.latitude,
-          longitude: d.longitude,
-          timezone: d.timezone,
-          org: d.org,
-        };
-        try { localStorage.setItem(GEO_KEY, JSON.stringify({ ts: Date.now(), data: g })); } catch {}
-        geo = g;
-        return g;
-      } catch {
-        return {};
-      }
+        if (res.ok) {
+          const d = await res.json();
+          const g: Geo = {
+            ip: d.ip,
+            city: d.city,
+            region: d.region,
+            country: d.country_name,
+            country_code: d.country_code,
+            latitude: d.latitude,
+            longitude: d.longitude,
+            timezone: d.timezone,
+            org: d.org,
+          };
+          saveGeo(g);
+        }
+      } catch {}
+      // Tenta refinar com GPS preciso do navegador (com permissão)
+      const precise = await fetchPreciseGeo();
+      return precise || geo;
     };
 
     // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
