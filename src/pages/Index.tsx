@@ -14,6 +14,7 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const videoStateRef = useRef<{ status: string; seconds: number; duration: number }>({
     status: "not_started",
     seconds: 0,
