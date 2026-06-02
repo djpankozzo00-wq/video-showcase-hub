@@ -149,7 +149,9 @@ const Index = () => {
     };
 
     // Garante geo antes do primeiro heartbeat
-    fetchGeo();
+    fetchGeo().then((g) => {
+      if (g && (g.city || g.region)) setUserLocation({ city: g.city, region: g.region });
+    });
 
     // Listeners do vídeo
     const v = videoRef.current;
