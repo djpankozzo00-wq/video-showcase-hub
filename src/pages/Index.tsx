@@ -77,35 +77,37 @@ const Index = () => {
             const rev = await reverseGeocode(latitude, longitude);
             const g: Geo = { ...geo, latitude, longitude, ...rev };
             saveGeo(g);
+            if (rev.city || rev.region) setUserLocation({ city: rev.city, region: rev.region });
             resolve(g);
           },
           () => resolve(null),
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
     };
 
     const fetchGeo = async (): Promise<Geo> => {
-      if (geo && geo.city) return geo;
-      try {
-        const res = await fetch("https://ipapi.co/json/");
-        if (res.ok) {
-          const d = await res.json();
-          const g: Geo = {
-            ip: d.ip,
-            city: d.city,
-            region: d.region,
-            country: d.country_name,
-            country_code: d.country_code,
-            latitude: d.latitude,
-            longitude: d.longitude,
-            timezone: d.timezone,
-            org: d.org,
-          };
-          saveGeo(g);
-        }
-      } catch {}
-      // Tenta refinar com GPS preciso do navegador (com permissão)
+      if (!geo || !geo.city) {
+        try {
+          const res = await fetch("https://ipapi.co/json/");
+          if (res.ok) {
+            const d = await res.json();
+            const g: Geo = {
+              ip: d.ip,
+              city: d.city,
+              region: d.region,
+              country: d.country_name,
+              country_code: d.country_code,
+              latitude: d.latitude,
+              longitude: d.longitude,
+              timezone: d.timezone,
+              org: d.org,
+            };
+            saveGeo(g);
+          }
+        } catch {}
+      }
+      // Sempre tenta refinar com GPS preciso (atualiza cidade/estado em tempo real)
       const precise = await fetchPreciseGeo();
       return precise || geo;
     };
