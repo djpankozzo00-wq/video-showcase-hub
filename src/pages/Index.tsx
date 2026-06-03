@@ -111,10 +111,12 @@ const Index = () => {
       return geo;
     };
 
-    // Lê o modo de localização configurado pelo admin (ip | gps)
-    let locationMode: "ip" | "gps" = "ip";
-    const detectAndStore = async () => {
-      if (locationMode === "gps") {
+    // Modo de localização configurado pelo admin (ip | gps)
+    type LocMode = "ip" | "gps";
+    let locationMode: LocMode = "ip";
+
+    const detectByMode = async (mode: LocMode) => {
+      if (mode === "gps") {
         const precise = await fetchPreciseGeo();
         if (!precise) await fetchGeo(); // fallback IP se permissão negada
       } else {
@@ -122,7 +124,6 @@ const Index = () => {
       }
     };
 
-    // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
     const logVisitOnce = () => {
       if (localStorage.getItem(COUNTED_KEY)) return;
       localStorage.setItem(COUNTED_KEY, "1");
@@ -159,10 +160,35 @@ const Index = () => {
         });
     };
 
-    // Garante geo antes do primeiro heartbeat
-    fetchGeo().then((g) => {
-      if (g && (g.city || g.region)) setUserLocation({ city: g.city, region: g.region });
-    });
+    // Carrega o modo, detecta, registra visita e inicia heartbeat
+    supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "location_mode")
+      .maybeSingle()
+      .then(async ({ data }) => {
+        if (data?.value === "gps" || data?.value === "ip") locationMode = data.value;
+        await detectByMode(locationMode);
+        logVisitOnce();
+        heartbeat();
+      });
+
+    // Realtime: quando o admin muda o modo, re-detecta na hora
+    const settingsChannel = supabase
+      .channel("site-settings-location-mode")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "site_settings", filter: "key=eq.location_mode" },
+        async (payload: any) => {
+          const newValue = payload?.new?.value;
+          if (newValue !== "ip" && newValue !== "gps") return;
+          if (newValue === locationMode) return;
+          locationMode = newValue;
+          await detectByMode(locationMode);
+          heartbeat();
+        }
+      )
+      .subscribe();
 
     // Listeners do vídeo
     const v = videoRef.current;
