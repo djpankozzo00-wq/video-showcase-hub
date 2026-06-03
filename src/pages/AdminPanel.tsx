@@ -668,6 +668,54 @@ const AdminPanel = () => {
           </div>
         </div>
 
+        {/* Modo de detecção de localização */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Modo de localização no site</h2>
+            {savingLocationMode && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Escolhe como a cidade/estado do visitante é detectada e exibida em "📍 Disponível em..." na página principal. A mudança é aplicada em tempo real para todos os visitantes.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              onClick={() => updateLocationMode("ip")}
+              disabled={savingLocationMode}
+              className={`rounded-lg border p-4 text-left transition-all ${
+                locationMode === "ip"
+                  ? "border-primary bg-primary/10 ring-2 ring-primary"
+                  : "border-border bg-secondary hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Wifi className={`w-4 h-4 ${locationMode === "ip" ? "text-primary" : "text-muted-foreground"}`} />
+                <span className="text-sm font-semibold text-foreground">Por IP (automático)</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Detecta automaticamente sem pedir permissão. Pode mostrar a cidade do provedor de internet.
+              </p>
+            </button>
+            <button
+              onClick={() => updateLocationMode("gps")}
+              disabled={savingLocationMode}
+              className={`rounded-lg border p-4 text-left transition-all ${
+                locationMode === "gps"
+                  ? "border-primary bg-primary/10 ring-2 ring-primary"
+                  : "border-border bg-secondary hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Navigation className={`w-4 h-4 ${locationMode === "gps" ? "text-primary" : "text-muted-foreground"}`} />
+                <span className="text-sm font-semibold text-foreground">Por GPS (preciso)</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Pede permissão ao visitante e usa o GPS do dispositivo. Mais preciso, mas requer aceite.
+              </p>
+            </button>
+          </div>
+        </div>
+
         {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <label className="text-sm font-medium text-foreground block">
