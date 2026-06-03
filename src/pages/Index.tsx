@@ -77,10 +77,11 @@ const Index = () => {
             const rev = await reverseGeocode(latitude, longitude);
             const g: Geo = { ...geo, latitude, longitude, ...rev };
             saveGeo(g);
+            if (rev.city || rev.region) setUserLocation({ city: rev.city, region: rev.region });
             resolve(g);
           },
           () => resolve(null),
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5 * 60 * 1000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
     };
