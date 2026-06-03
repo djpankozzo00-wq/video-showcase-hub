@@ -87,29 +87,28 @@ const Index = () => {
     };
 
     const fetchGeo = async (): Promise<Geo> => {
-      if (!geo || !geo.city) {
-        try {
-          const res = await fetch("https://ipapi.co/json/");
-          if (res.ok) {
-            const d = await res.json();
-            const g: Geo = {
-              ip: d.ip,
-              city: d.city,
-              region: d.region,
-              country: d.country_name,
-              country_code: d.country_code,
-              latitude: d.latitude,
-              longitude: d.longitude,
-              timezone: d.timezone,
-              org: d.org,
-            };
-            saveGeo(g);
-          }
-        } catch {}
-      }
-      // Sempre tenta refinar com GPS preciso (atualiza cidade/estado em tempo real)
-      const precise = await fetchPreciseGeo();
-      return precise || geo;
+      // Detecção automática via IP (sem pedir permissão ao usuário)
+      try {
+        const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          const g: Geo = {
+            ip: d.ip,
+            city: d.city,
+            region: d.region,
+            country: d.country_name,
+            country_code: d.country_code,
+            latitude: d.latitude,
+            longitude: d.longitude,
+            timezone: d.timezone,
+            org: d.org,
+          };
+          saveGeo(g);
+          if (g.city || g.region) setUserLocation({ city: g.city, region: g.region });
+          return g;
+        }
+      } catch {}
+      return geo;
     };
 
     // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
