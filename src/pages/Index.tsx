@@ -111,18 +111,29 @@ const Index = () => {
       return geo;
     };
 
-    // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
-    if (!localStorage.getItem(COUNTED_KEY)) {
+    // Modo de localização configurado pelo admin (ip | gps)
+    type LocMode = "ip" | "gps";
+    let locationMode: LocMode = "ip";
+
+    const detectByMode = async (mode: LocMode) => {
+      if (mode === "gps") {
+        const precise = await fetchPreciseGeo();
+        if (!precise) await fetchGeo(); // fallback IP se permissão negada
+      } else {
+        await fetchGeo();
+      }
+    };
+
+    const logVisitOnce = () => {
+      if (localStorage.getItem(COUNTED_KEY)) return;
       localStorage.setItem(COUNTED_KEY, "1");
-      fetchGeo().then((g) => {
-        supabase
-          .from("site_visits")
-          .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit", ...g })
-          .then(({ error }) => {
-            if (error) console.error("visit log error", error);
-          });
-      });
-    }
+      supabase
+        .from("site_visits")
+        .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit", ...geo })
+        .then(({ error }) => {
+          if (error) console.error("visit log error", error);
+        });
+    };
 
     // Heartbeat de presença em tempo real (quem está no site agora)
     const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
@@ -149,10 +160,35 @@ const Index = () => {
         });
     };
 
-    // Garante geo antes do primeiro heartbeat
-    fetchGeo().then((g) => {
-      if (g && (g.city || g.region)) setUserLocation({ city: g.city, region: g.region });
-    });
+    // Carrega o modo, detecta, registra visita e inicia heartbeat
+    supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "location_mode")
+      .maybeSingle()
+      .then(async ({ data }) => {
+        if (data?.value === "gps" || data?.value === "ip") locationMode = data.value;
+        await detectByMode(locationMode);
+        logVisitOnce();
+        heartbeat();
+      });
+
+    // Realtime: quando o admin muda o modo, re-detecta na hora
+    const settingsChannel = supabase
+      .channel("site-settings-location-mode")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "site_settings", filter: "key=eq.location_mode" },
+        async (payload: any) => {
+          const newValue = payload?.new?.value;
+          if (newValue !== "ip" && newValue !== "gps") return;
+          if (newValue === locationMode) return;
+          locationMode = newValue;
+          await detectByMode(locationMode);
+          heartbeat();
+        }
+      )
+      .subscribe();
 
     // Listeners do vídeo
     const v = videoRef.current;
@@ -212,7 +248,6 @@ const Index = () => {
         void blob;
       } catch {}
     };
-    heartbeat();
     const interval = setInterval(heartbeat, 2000);
     const onVisibility = () => {
       if (document.visibilityState === "visible") heartbeat();
@@ -224,6 +259,7 @@ const Index = () => {
     window.addEventListener("beforeunload", onLeave);
     return () => {
       clearInterval(interval);
+      supabase.removeChannel(settingsChannel);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onLeave);
       window.removeEventListener("beforeunload", onLeave);

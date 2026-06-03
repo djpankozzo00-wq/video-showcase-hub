@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
@@ -26,6 +26,8 @@ const AdminPanel = () => {
   const [videoHistory, setVideoHistory] = useState<Array<{ id: string; session_id: string; status: string; video_seconds: number | null; video_duration: number | null; created_at: string }>>([]);
   const [visitsHistory, setVisitsHistory] = useState<Array<{ id: string; event_type: string; session_id: string | null; user_agent: string | null; created_at: string; ip: string | null; city: string | null; region: string | null; country: string | null; country_code: string | null; latitude: number | null; longitude: number | null; timezone: string | null; org: string | null }>>([]);
   const [selectedVisit, setSelectedVisit] = useState<any | null>(null);
+  const [locationMode, setLocationMode] = useState<"ip" | "gps">("ip");
+  const [savingLocationMode, setSavingLocationMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -113,9 +115,34 @@ const AdminPanel = () => {
     );
   };
 
+  const fetchLocationMode = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "location_mode")
+      .maybeSingle();
+    if (data?.value === "gps" || data?.value === "ip") setLocationMode(data.value);
+  };
+
+  const updateLocationMode = async (mode: "ip" | "gps") => {
+    setSavingLocationMode(true);
+    const prev = locationMode;
+    setLocationMode(mode);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ key: "location_mode", value: mode }, { onConflict: "key" });
+    if (error) {
+      console.error("location_mode save error", error);
+      setLocationMode(prev);
+      alert("Não foi possível salvar o modo de localização.");
+    }
+    setSavingLocationMode(false);
+  };
+
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
+    fetchLocationMode();
     fetchLive();
     fetchStats();
     fetchChart();
@@ -638,6 +665,54 @@ const AdminPanel = () => {
                 <Line type="monotone" dataKey="qr" name="Cliques no QR" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Modo de detecção de localização */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Modo de localização no site</h2>
+            {savingLocationMode && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Escolhe como a cidade/estado do visitante é detectada e exibida em "📍 Disponível em..." na página principal. A mudança é aplicada em tempo real para todos os visitantes.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              onClick={() => updateLocationMode("ip")}
+              disabled={savingLocationMode}
+              className={`rounded-lg border p-4 text-left transition-all ${
+                locationMode === "ip"
+                  ? "border-primary bg-primary/10 ring-2 ring-primary"
+                  : "border-border bg-secondary hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Wifi className={`w-4 h-4 ${locationMode === "ip" ? "text-primary" : "text-muted-foreground"}`} />
+                <span className="text-sm font-semibold text-foreground">Por IP (automático)</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Detecta automaticamente sem pedir permissão. Pode mostrar a cidade do provedor de internet.
+              </p>
+            </button>
+            <button
+              onClick={() => updateLocationMode("gps")}
+              disabled={savingLocationMode}
+              className={`rounded-lg border p-4 text-left transition-all ${
+                locationMode === "gps"
+                  ? "border-primary bg-primary/10 ring-2 ring-primary"
+                  : "border-border bg-secondary hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Navigation className={`w-4 h-4 ${locationMode === "gps" ? "text-primary" : "text-muted-foreground"}`} />
+                <span className="text-sm font-semibold text-foreground">Por GPS (preciso)</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Pede permissão ao visitante e usa o GPS do dispositivo. Mais preciso, mas requer aceite.
+              </p>
+            </button>
           </div>
         </div>
 
