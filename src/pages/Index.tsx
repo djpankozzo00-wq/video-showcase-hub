@@ -248,7 +248,6 @@ const Index = () => {
         void blob;
       } catch {}
     };
-    heartbeat();
     const interval = setInterval(heartbeat, 2000);
     const onVisibility = () => {
       if (document.visibilityState === "visible") heartbeat();
@@ -260,6 +259,7 @@ const Index = () => {
     window.addEventListener("beforeunload", onLeave);
     return () => {
       clearInterval(interval);
+      supabase.removeChannel(settingsChannel);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onLeave);
       window.removeEventListener("beforeunload", onLeave);
