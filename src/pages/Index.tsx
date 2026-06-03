@@ -111,18 +111,28 @@ const Index = () => {
       return geo;
     };
 
+    // Lê o modo de localização configurado pelo admin (ip | gps)
+    let locationMode: "ip" | "gps" = "ip";
+    const detectAndStore = async () => {
+      if (locationMode === "gps") {
+        const precise = await fetchPreciseGeo();
+        if (!precise) await fetchGeo(); // fallback IP se permissão negada
+      } else {
+        await fetchGeo();
+      }
+    };
+
     // Conta apenas visitantes novos (uma vez por dispositivo, para sempre)
-    if (!localStorage.getItem(COUNTED_KEY)) {
+    const logVisitOnce = () => {
+      if (localStorage.getItem(COUNTED_KEY)) return;
       localStorage.setItem(COUNTED_KEY, "1");
-      fetchGeo().then((g) => {
-        supabase
-          .from("site_visits")
-          .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit", ...g })
-          .then(({ error }) => {
-            if (error) console.error("visit log error", error);
-          });
-      });
-    }
+      supabase
+        .from("site_visits")
+        .insert({ session_id: visitorId, user_agent: navigator.userAgent, event_type: "visit", ...geo })
+        .then(({ error }) => {
+          if (error) console.error("visit log error", error);
+        });
+    };
 
     // Heartbeat de presença em tempo real (quem está no site agora)
     const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
