@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
@@ -26,6 +26,8 @@ const AdminPanel = () => {
   const [videoHistory, setVideoHistory] = useState<Array<{ id: string; session_id: string; status: string; video_seconds: number | null; video_duration: number | null; created_at: string }>>([]);
   const [visitsHistory, setVisitsHistory] = useState<Array<{ id: string; event_type: string; session_id: string | null; user_agent: string | null; created_at: string; ip: string | null; city: string | null; region: string | null; country: string | null; country_code: string | null; latitude: number | null; longitude: number | null; timezone: string | null; org: string | null }>>([]);
   const [selectedVisit, setSelectedVisit] = useState<any | null>(null);
+  const [locationMode, setLocationMode] = useState<"ip" | "gps">("ip");
+  const [savingLocationMode, setSavingLocationMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -113,9 +115,34 @@ const AdminPanel = () => {
     );
   };
 
+  const fetchLocationMode = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "location_mode")
+      .maybeSingle();
+    if (data?.value === "gps" || data?.value === "ip") setLocationMode(data.value);
+  };
+
+  const updateLocationMode = async (mode: "ip" | "gps") => {
+    setSavingLocationMode(true);
+    const prev = locationMode;
+    setLocationMode(mode);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ key: "location_mode", value: mode }, { onConflict: "key" });
+    if (error) {
+      console.error("location_mode save error", error);
+      setLocationMode(prev);
+      alert("Não foi possível salvar o modo de localização.");
+    }
+    setSavingLocationMode(false);
+  };
+
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
+    fetchLocationMode();
     fetchLive();
     fetchStats();
     fetchChart();
