@@ -78,4 +78,20 @@ display: none !important;
   .text-balance {
     text-wrap: balance;
   }
+
+  @keyframes led-marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .led-marquee-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: led-marquee 22s linear infinite;
+    will-change: transform;
+  }
+  @keyframes led-flicker {
+    0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #ff1a1a) drop-shadow(0 0 14px #ff0000); }
+    50% { opacity: 0.85; filter: drop-shadow(0 0 3px #ff1a1a) drop-shadow(0 0 8px #ff0000); }
+  }
+  .led-flicker { animation: led-flicker 1.8s ease-in-out infinite; }
 }
