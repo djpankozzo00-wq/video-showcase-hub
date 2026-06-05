@@ -80,18 +80,19 @@ display: none !important;
   }
 
   @keyframes led-marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
+    0% { transform: translate3d(0,0,0); }
+    100% { transform: translate3d(-50%,0,0); }
   }
   .led-marquee-track {
-    display: inline-flex;
-    white-space: nowrap;
-    animation: led-marquee 22s linear infinite;
+    display: flex;
+    width: max-content;
+    flex-wrap: nowrap;
+    animation: led-marquee 20s linear infinite !important;
     will-change: transform;
   }
   @keyframes led-flicker {
-    0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #ff1a1a) drop-shadow(0 0 14px #ff0000); }
-    50% { opacity: 0.85; filter: drop-shadow(0 0 3px #ff1a1a) drop-shadow(0 0 8px #ff0000); }
+    0%, 100% { filter: drop-shadow(0 0 6px #ff1a1a) drop-shadow(0 0 14px #ff0000); }
+    50% { filter: drop-shadow(0 0 3px #ff1a1a) drop-shadow(0 0 8px #ff0000); }
   }
   .led-flicker { animation: led-flicker 1.8s ease-in-out infinite; }
 }
