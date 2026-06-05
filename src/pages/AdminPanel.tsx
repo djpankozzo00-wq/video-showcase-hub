@@ -179,6 +179,7 @@ const AdminPanel = () => {
     if (!authenticated) return;
     fetchCurrentVideo();
     fetchLocationMode();
+    fetchMarquee();
     fetchLive();
     fetchStats();
     fetchChart();
