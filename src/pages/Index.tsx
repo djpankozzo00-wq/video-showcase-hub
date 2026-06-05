@@ -317,11 +317,18 @@ const Index = () => {
         aria-label="Promoção"
       >
         <div className="led-marquee-track led-flicker text-red-500 font-extrabold uppercase tracking-[0.25em] text-base md:text-xl">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <span key={i} className="px-12">
-              ★ Teste 15 Dias Grátis Sem Compromisso !! ★ Teste 15 Dias Grátis Sem Compromisso !! ★ Teste 15 Dias Grátis Sem Compromisso !!
-            </span>
-          ))}
+          <div className="flex-shrink-0 flex items-center gap-12 pr-12">
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+          </div>
+          <div className="flex-shrink-0 flex items-center gap-12 pr-12" aria-hidden="true">
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+          </div>
         </div>
       </div>
 
