@@ -278,6 +278,35 @@ const Index = () => {
     };
   }, []);
 
+  // Marquee LED dinâmico (texto, cor, efeito) via site_settings em tempo real
+  useEffect(() => {
+    const applyRow = (key: string, value: string) => {
+      if (key === "marquee_text" && value) setMarquee((m) => ({ ...m, text: value }));
+      else if (key === "marquee_color" && value) setMarquee((m) => ({ ...m, color: value }));
+      else if (key === "marquee_effect" && value) setMarquee((m) => ({ ...m, effect: value }));
+    };
+    supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", ["marquee_text", "marquee_color", "marquee_effect"])
+      .then(({ data }) => {
+        (data ?? []).forEach((r: any) => applyRow(r.key, r.value));
+      });
+    const channel = supabase
+      .channel("site-settings-marquee")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "site_settings" },
+        (payload: any) => {
+          const row = payload?.new ?? payload?.old;
+          if (!row) return;
+          applyRow(row.key, row.value);
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
   const trackEvent = (event_type: string) => {
     const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
     let geo: any = {};
