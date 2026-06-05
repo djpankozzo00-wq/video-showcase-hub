@@ -144,6 +144,37 @@ const AdminPanel = () => {
     setSavingLocationMode(false);
   };
 
+  const fetchMarquee = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", ["marquee_text", "marquee_color", "marquee_effect"]);
+    (data ?? []).forEach((r: any) => {
+      if (r.key === "marquee_text" && r.value) setMarqueeText(r.value);
+      else if (r.key === "marquee_color" && r.value) setMarqueeColor(r.value);
+      else if (r.key === "marquee_effect" && r.value) setMarqueeEffect(r.value);
+    });
+  };
+
+  const saveMarquee = async () => {
+    setSavingMarquee(true);
+    setMarqueeSaved(false);
+    const rows = [
+      { key: "marquee_text", value: marqueeText },
+      { key: "marquee_color", value: marqueeColor },
+      { key: "marquee_effect", value: marqueeEffect },
+    ];
+    const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
+    if (error) {
+      console.error("marquee save error", error);
+      alert("Não foi possível salvar o letreiro.");
+    } else {
+      setMarqueeSaved(true);
+      setTimeout(() => setMarqueeSaved(false), 2500);
+    }
+    setSavingMarquee(false);
+  };
+
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
