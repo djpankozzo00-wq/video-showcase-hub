@@ -15,6 +15,11 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
+  const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
+    text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
+    color: "#ff1a1a",
+    effect: "flicker",
+  });
   const videoStateRef = useRef<{ status: string; seconds: number; duration: number }>({
     status: "not_started",
     seconds: 0,
@@ -273,6 +278,35 @@ const Index = () => {
     };
   }, []);
 
+  // Marquee LED dinâmico (texto, cor, efeito) via site_settings em tempo real
+  useEffect(() => {
+    const applyRow = (key: string, value: string) => {
+      if (key === "marquee_text" && value) setMarquee((m) => ({ ...m, text: value }));
+      else if (key === "marquee_color" && value) setMarquee((m) => ({ ...m, color: value }));
+      else if (key === "marquee_effect" && value) setMarquee((m) => ({ ...m, effect: value }));
+    };
+    supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", ["marquee_text", "marquee_color", "marquee_effect"])
+      .then(({ data }) => {
+        (data ?? []).forEach((r: any) => applyRow(r.key, r.value));
+      });
+    const channel = supabase
+      .channel("site-settings-marquee")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "site_settings" },
+        (payload: any) => {
+          const row = payload?.new ?? payload?.old;
+          if (!row) return;
+          applyRow(row.key, row.value);
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, []);
+
   const trackEvent = (event_type: string) => {
     const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
     let geo: any = {};
@@ -306,31 +340,44 @@ const Index = () => {
       </header>
 
       {/* LED Marquee (sticky) */}
-      <div
-        className="sticky top-16 z-40 w-full overflow-hidden border-y border-red-900/60 bg-black py-2 shadow-[0_4px_20px_rgba(255,0,0,0.35)]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(255,0,0,0.18) 1px, transparent 1.5px)",
-          backgroundSize: "6px 6px",
-        }}
-        role="marquee"
-        aria-label="Promoção"
-      >
-        <div className="led-marquee-track text-red-500 font-extrabold uppercase tracking-[0.25em] text-base md:text-xl">
-          <div className="led-flicker flex-shrink-0 flex items-center gap-12 pr-12">
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
+      {(() => {
+        const effectClass =
+          marquee.effect === "blink" ? "led-blink" :
+          marquee.effect === "pulse" ? "led-pulse" :
+          marquee.effect === "rainbow" ? "led-rainbow" :
+          marquee.effect === "none" ? "" :
+          "led-flicker";
+        const items = Array.from({ length: 4 }).map((_, i) => (
+          <span key={i}>{marquee.text}</span>
+        ));
+        return (
+          <div
+            className="sticky top-16 z-40 w-full overflow-hidden border-y border-black/30 bg-black py-2"
+            style={{
+              boxShadow: `0 4px 20px ${marquee.color}59`,
+              backgroundImage: `radial-gradient(circle, ${marquee.color}2e 1px, transparent 1.5px)`,
+              backgroundSize: "6px 6px",
+            }}
+            role="marquee"
+            aria-label="Promoção"
+          >
+            <div
+              className="led-marquee-track font-extrabold uppercase tracking-[0.25em] text-base md:text-xl"
+              style={{
+                color: marquee.color,
+                textShadow: `0 0 6px ${marquee.color}, 0 0 14px ${marquee.color}`,
+              }}
+            >
+              <div className={`${effectClass} flex-shrink-0 flex items-center gap-12 pr-12`}>
+                {items}
+              </div>
+              <div className={`${effectClass} flex-shrink-0 flex items-center gap-12 pr-12`} aria-hidden="true">
+                {items}
+              </div>
+            </div>
           </div>
-          <div className="led-flicker flex-shrink-0 flex items-center gap-12 pr-12" aria-hidden="true">
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-            <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
-          </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* Hero */}
       <section className="relative overflow-hidden">
