@@ -28,6 +28,11 @@ const AdminPanel = () => {
   const [selectedVisit, setSelectedVisit] = useState<any | null>(null);
   const [locationMode, setLocationMode] = useState<"ip" | "gps">("ip");
   const [savingLocationMode, setSavingLocationMode] = useState(false);
+  const [marqueeText, setMarqueeText] = useState("★ Teste 15 Dias Grátis Sem Compromisso !!");
+  const [marqueeColor, setMarqueeColor] = useState("#ff1a1a");
+  const [marqueeEffect, setMarqueeEffect] = useState<"flicker" | "blink" | "pulse" | "rainbow" | "none">("flicker");
+  const [savingMarquee, setSavingMarquee] = useState(false);
+  const [marqueeSaved, setMarqueeSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
