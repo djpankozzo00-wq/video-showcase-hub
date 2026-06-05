@@ -316,14 +316,14 @@ const Index = () => {
         role="marquee"
         aria-label="Promoção"
       >
-        <div className="led-marquee-track led-flicker text-red-500 font-extrabold uppercase tracking-[0.25em] text-base md:text-xl">
-          <div className="flex-shrink-0 flex items-center gap-12 pr-12">
+        <div className="led-marquee-track text-red-500 font-extrabold uppercase tracking-[0.25em] text-base md:text-xl">
+          <div className="led-flicker flex-shrink-0 flex items-center gap-12 pr-12">
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
           </div>
-          <div className="flex-shrink-0 flex items-center gap-12 pr-12" aria-hidden="true">
+          <div className="led-flicker flex-shrink-0 flex items-center gap-12 pr-12" aria-hidden="true">
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
             <span>★ Teste 15 Dias Grátis Sem Compromisso !!</span>
