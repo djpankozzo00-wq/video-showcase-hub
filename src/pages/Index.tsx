@@ -305,9 +305,9 @@ const Index = () => {
         </div>
       </header>
 
-      {/* LED Marquee */}
+      {/* LED Marquee (sticky) */}
       <div
-        className="relative w-full overflow-hidden border-y border-red-900/60 bg-black py-2"
+        className="sticky top-16 z-40 w-full overflow-hidden border-y border-red-900/60 bg-black py-2 shadow-[0_4px_20px_rgba(255,0,0,0.35)]"
         style={{
           backgroundImage:
             "radial-gradient(circle, rgba(255,0,0,0.18) 1px, transparent 1.5px)",
