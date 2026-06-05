@@ -305,6 +305,26 @@ const Index = () => {
         </div>
       </header>
 
+      {/* LED Marquee */}
+      <div
+        className="relative w-full overflow-hidden border-y border-red-900/60 bg-black py-2"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(255,0,0,0.18) 1px, transparent 1.5px)",
+          backgroundSize: "6px 6px",
+        }}
+        role="marquee"
+        aria-label="Promoção"
+      >
+        <div className="led-marquee-track led-flicker text-red-500 font-extrabold uppercase tracking-[0.25em] text-base md:text-xl">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <span key={i} className="px-12">
+              ★ Teste 15 Dias Grátis Sem Compromisso !! ★ Teste 15 Dias Grátis Sem Compromisso !! ★ Teste 15 Dias Grátis Sem Compromisso !!
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
