@@ -753,6 +753,130 @@ const AdminPanel = () => {
           </div>
         </div>
 
+        {/* Letreiro LED do site (texto, cor, efeito) */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: marqueeColor }} />
+            <h2 className="text-sm font-medium text-foreground">Letreiro LED do site</h2>
+            {savingMarquee && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Edita o texto, a cor e o efeito do letreiro. As mudanças aparecem em tempo real no site principal.
+          </p>
+
+          {/* Preview */}
+          <div
+            className="rounded-lg overflow-hidden border border-border bg-black py-2"
+            style={{
+              boxShadow: `0 4px 20px ${marqueeColor}59`,
+              backgroundImage: `radial-gradient(circle, ${marqueeColor}2e 1px, transparent 1.5px)`,
+              backgroundSize: "6px 6px",
+            }}
+          >
+            <div
+              className={`${
+                marqueeEffect === "blink" ? "led-blink" :
+                marqueeEffect === "pulse" ? "led-pulse" :
+                marqueeEffect === "rainbow" ? "led-rainbow" :
+                marqueeEffect === "none" ? "" :
+                "led-flicker"
+              } text-center font-extrabold uppercase tracking-[0.2em] text-sm md:text-base px-4`}
+              style={{
+                color: marqueeColor,
+                textShadow: `0 0 6px ${marqueeColor}, 0 0 14px ${marqueeColor}`,
+              }}
+            >
+              {marqueeText || "Prévia do letreiro"}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-foreground">Texto</label>
+            <input
+              type="text"
+              value={marqueeText}
+              onChange={(e) => setMarqueeText(e.target.value)}
+              placeholder="Texto do letreiro"
+              className="w-full px-4 py-2.5 rounded-lg bg-secondary text-foreground border border-border focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-foreground">Cor</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={marqueeColor}
+                  onChange={(e) => setMarqueeColor(e.target.value)}
+                  className="w-12 h-10 rounded-md border border-border bg-secondary cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={marqueeColor}
+                  onChange={(e) => setMarqueeColor(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-lg bg-secondary text-foreground border border-border focus:outline-none focus:ring-2 focus:ring-primary text-sm font-mono"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {["#ff1a1a", "#ff7a00", "#ffd400", "#22c55e", "#00d4ff", "#3b82f6", "#a855f7", "#ec4899", "#ffffff"].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setMarqueeColor(c)}
+                    className="w-6 h-6 rounded-full border border-border ring-1 ring-black/10 hover:scale-110 transition-transform"
+                    style={{ background: c }}
+                    aria-label={`Cor ${c}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-foreground">Efeito</label>
+              <div className="grid grid-cols-2 gap-2">
+                {([
+                  { id: "flicker", label: "Cintilar" },
+                  { id: "blink", label: "Piscar" },
+                  { id: "pulse", label: "Pulsar" },
+                  { id: "rainbow", label: "Arco-íris" },
+                  { id: "none", label: "Sem efeito" },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setMarqueeEffect(opt.id)}
+                    className={`text-xs px-3 py-2 rounded-md border transition-all ${
+                      marqueeEffect === opt.id
+                        ? "border-primary bg-primary/10 text-foreground ring-2 ring-primary"
+                        : "border-border bg-secondary text-muted-foreground hover:border-primary/50"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={saveMarquee}
+              disabled={savingMarquee}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm disabled:opacity-50"
+            >
+              {savingMarquee ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+              Salvar e aplicar agora
+            </button>
+            {marqueeSaved && (
+              <span className="text-xs text-green-600 dark:text-green-400 font-semibold inline-flex items-center gap-1">
+                <CheckCircle className="w-3.5 h-3.5" /> Aplicado em tempo real
+              </span>
+            )}
+          </div>
+        </div>
+
+
         {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <label className="text-sm font-medium text-foreground block">
