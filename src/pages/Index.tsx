@@ -15,6 +15,11 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
+  const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
+    text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
+    color: "#ff1a1a",
+    effect: "flicker",
+  });
   const videoStateRef = useRef<{ status: string; seconds: number; duration: number }>({
     status: "not_started",
     seconds: 0,
