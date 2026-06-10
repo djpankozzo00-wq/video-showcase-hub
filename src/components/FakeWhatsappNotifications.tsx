@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
+import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
 
-const WHATSAPP_URL = "https://wa.me/557799927624";
 
 const FakeWhatsappNotifications = () => {
   const [visible, setVisible] = useState(false);
   const [key, setKey] = useState(0);
+  const { waUrl } = useWhatsappNumber();
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -55,7 +56,7 @@ const FakeWhatsappNotifications = () => {
   return (
     <a
       key={key}
-      href={WHATSAPP_URL}
+      href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-60 left-5 z-50 max-w-xs rounded-xl shadow-2xl p-3 flex items-start gap-3 animate-in slide-in-from-left-5 fade-in duration-300 border-2"
@@ -69,7 +70,7 @@ const FakeWhatsappNotifications = () => {
         <MessageCircle className="w-5 h-5 text-white" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-white">DÚVIDAS?</p>
+        <p className="text-sm font-bold text-white">DÚVIDAS? PAGAMENTOS?</p>
         <p className="text-sm font-semibold text-white">CHAME NO WHATSAPP</p>
         <p className="text-[10px] text-white/90 mt-0.5">Toque para falar conosco</p>
       </div>
