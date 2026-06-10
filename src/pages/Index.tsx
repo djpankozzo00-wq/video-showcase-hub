@@ -485,7 +485,7 @@ const Index = () => {
 
       {/* Floating WhatsApp */}
       <a
-        href="https://wa.me/557799927624"
+        href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Suporte WhatsApp"
