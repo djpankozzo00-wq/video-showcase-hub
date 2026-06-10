@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
@@ -33,6 +33,9 @@ const AdminPanel = () => {
   const [marqueeEffect, setMarqueeEffect] = useState<"flicker" | "blink" | "pulse" | "rainbow" | "none">("flicker");
   const [savingMarquee, setSavingMarquee] = useState(false);
   const [marqueeSaved, setMarqueeSaved] = useState(false);
+  const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
+  const [savingWhatsapp, setSavingWhatsapp] = useState(false);
+  const [whatsappSaved, setWhatsappSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -175,11 +178,44 @@ const AdminPanel = () => {
     setSavingMarquee(false);
   };
 
+  const fetchWhatsapp = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "whatsapp_number")
+      .maybeSingle();
+    const v = (data?.value ?? "").replace(/\D/g, "");
+    if (v) setWhatsappNumber(v);
+  };
+
+  const saveWhatsapp = async () => {
+    const v = whatsappNumber.replace(/\D/g, "");
+    if (v.length < 10) {
+      alert("Número inválido. Inclua DDI + DDD + número (ex.: 557799927624).");
+      return;
+    }
+    setSavingWhatsapp(true);
+    setWhatsappSaved(false);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ key: "whatsapp_number", value: v }, { onConflict: "key" });
+    if (error) {
+      console.error("whatsapp save error", error);
+      alert("Não foi possível salvar o número do WhatsApp.");
+    } else {
+      setWhatsappNumber(v);
+      setWhatsappSaved(true);
+      setTimeout(() => setWhatsappSaved(false), 2500);
+    }
+    setSavingWhatsapp(false);
+  };
+
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
     fetchLocationMode();
     fetchMarquee();
+    fetchWhatsapp();
     fetchLive();
     fetchStats();
     fetchChart();
