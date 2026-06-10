@@ -17,6 +17,7 @@ const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { waUrl } = useWhatsappNumber();
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
+  const [waChoiceOpen, setWaChoiceOpen] = useState(false);
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
     color: "#ff1a1a",
@@ -484,15 +485,67 @@ const Index = () => {
       <FakeWhatsappNotifications />
 
       {/* Floating WhatsApp */}
-      <a
-        href={waUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        type="button"
+        onClick={() => setWaChoiceOpen(true)}
         aria-label="Suporte WhatsApp"
         className="fixed bottom-5 right-5 z-50 w-12 h-12 flex items-center justify-center hover:scale-110 transition-transform"
       >
         <img src={WhatsappIcon} alt="WhatsApp" className="w-12 h-12 object-contain drop-shadow-lg" />
-      </a>
+      </button>
+
+      {/* WhatsApp choice modal */}
+      {waChoiceOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setWaChoiceOpen(false)}
+        >
+          <div
+            className="w-full sm:max-w-sm bg-card border border-border rounded-t-2xl sm:rounded-2xl p-6 m-0 sm:m-4 shadow-2xl animate-in slide-in-from-bottom-5 sm:zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-foreground">Como podemos ajudar?</h3>
+              <button
+                onClick={() => setWaChoiceOpen(false)}
+                aria-label="Fechar"
+                className="text-muted-foreground hover:text-foreground transition-colors text-xl leading-none"
+              >
+                ×
+              </button>
+            </div>
+            <p className="text-sm text-muted-foreground mb-5">Escolha o motivo do contato:</p>
+            <div className="flex flex-col gap-3">
+              <a
+                href={`${waUrl}?text=${encodeURIComponent("Olá! Tenho dúvidas sobre o ComandaFácil.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => { trackEvent("click_wa_duvidas"); setWaChoiceOpen(false); }}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-border hover:border-primary hover:bg-primary/5 transition-all"
+              >
+                <span className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xl">❓</span>
+                <div className="flex-1 text-left">
+                  <div className="font-bold text-foreground">Dúvidas</div>
+                  <div className="text-xs text-muted-foreground">Tire suas dúvidas sobre o sistema</div>
+                </div>
+              </a>
+              <a
+                href={`${waUrl}?text=${encodeURIComponent("Olá! Quero falar sobre pagamento do ComandaFácil.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => { trackEvent("click_wa_pagamento"); setWaChoiceOpen(false); }}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-border hover:border-green-500 hover:bg-green-500/5 transition-all"
+              >
+                <span className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center text-xl">💳</span>
+                <div className="flex-1 text-left">
+                  <div className="font-bold text-foreground">Pagamento</div>
+                  <div className="text-xs text-muted-foreground">Planos, cobrança e formas de pagamento</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="mt-auto border-t border-border py-10 relative">
