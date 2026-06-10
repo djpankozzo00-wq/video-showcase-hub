@@ -7,6 +7,7 @@ import FakeNotifications from "@/components/FakeNotifications";
 import FakeTrialNotifications from "@/components/FakeTrialNotifications";
 import FakeWhatsappNotifications from "@/components/FakeWhatsappNotifications";
 import { supabase } from "@/integrations/supabase/client";
+import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
@@ -14,6 +15,7 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { waUrl } = useWhatsappNumber();
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
@@ -483,7 +485,7 @@ const Index = () => {
 
       {/* Floating WhatsApp */}
       <a
-        href="https://wa.me/557799927624"
+        href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Suporte WhatsApp"
