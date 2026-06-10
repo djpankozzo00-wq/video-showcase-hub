@@ -536,7 +536,7 @@ const Index = () => {
                 onClick={() => { trackEvent("click_wa_pagamento"); setWaChoiceOpen(false); }}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-border hover:border-green-500 hover:bg-green-500/5 transition-all"
               >
-                <span className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center text-xl">💳</span>
+                <span className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center text-xl">💠</span>
                 <div className="flex-1 text-left">
                   <div className="font-bold text-foreground">Pagamento</div>
                   <div className="text-xs text-muted-foreground">Planos, cobrança e formas de pagamento</div>
