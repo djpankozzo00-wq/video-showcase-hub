@@ -912,6 +912,60 @@ const AdminPanel = () => {
           </div>
         </div>
 
+        {/* Número do WhatsApp */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MessageCircle className="w-5 h-5 text-green-500" />
+            <h2 className="text-sm font-medium text-foreground">Número do WhatsApp</h2>
+            {savingWhatsapp && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Aplica em tempo real ao ícone flutuante e à notificação de WhatsApp no site. Use o formato internacional (DDI + DDD + número), só números.
+          </p>
+
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-foreground">Número (com DDI)</label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, ""))}
+              placeholder="557799927624"
+              className="w-full px-4 py-2.5 rounded-lg bg-secondary text-foreground border border-border focus:outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground text-sm font-mono"
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Exemplo: <span className="font-mono">557799927624</span> (Brasil 55 + DDD 77 + número).
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <button
+              onClick={saveWhatsapp}
+              disabled={savingWhatsapp}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm disabled:opacity-50"
+            >
+              {savingWhatsapp ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+              Salvar e aplicar agora
+            </button>
+            <a
+              href={`https://wa.me/${whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-md border border-border hover:bg-secondary transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Testar link
+            </a>
+            {whatsappSaved && (
+              <span className="text-xs text-green-600 dark:text-green-400 font-semibold inline-flex items-center gap-1">
+                <CheckCircle className="w-3.5 h-3.5" /> Aplicado em tempo real
+              </span>
+            )}
+          </div>
+        </div>
+
+
+
 
         {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
