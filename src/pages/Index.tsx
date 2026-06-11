@@ -501,32 +501,35 @@ const Index = () => {
           onClick={() => setWaChoiceOpen(false)}
         >
           <div
-            className="w-full sm:max-w-sm bg-card border border-border rounded-t-2xl sm:rounded-2xl p-6 m-0 sm:m-4 shadow-2xl animate-in slide-in-from-bottom-5 sm:zoom-in-95 duration-200"
+            className="w-full sm:max-w-sm bg-black border-2 border-primary/40 rounded-t-2xl sm:rounded-2xl p-6 m-0 sm:m-4 shadow-2xl animate-in slide-in-from-bottom-5 sm:zoom-in-95 duration-200"
+            style={{ boxShadow: "0 10px 40px hsl(var(--primary) / 0.35)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-foreground">Como podemos ajudar?</h3>
+              <h3 className="text-lg font-bold text-white">
+                Como podemos <span className="text-primary">ajudar?</span>
+              </h3>
               <button
                 onClick={() => setWaChoiceOpen(false)}
                 aria-label="Fechar"
-                className="text-muted-foreground hover:text-foreground transition-colors text-xl leading-none"
+                className="text-white/60 hover:text-white transition-colors text-xl leading-none"
               >
                 ×
               </button>
             </div>
-            <p className="text-sm text-muted-foreground mb-5">Escolha o motivo do contato:</p>
+            <p className="text-sm text-white/70 mb-5">Escolha o motivo do contato:</p>
             <div className="flex flex-col gap-3">
               <a
                 href={`${waUrl}?text=${encodeURIComponent("Olá! Tenho dúvidas sobre o ComandaFácil.")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => { trackEvent("click_wa_duvidas"); setWaChoiceOpen(false); }}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-border hover:border-primary hover:bg-primary/5 transition-all"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-white/15 bg-white/5 hover:border-primary hover:bg-primary/10 transition-all"
               >
-                <span className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-xl">❓</span>
+                <span className="w-10 h-10 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-xl">❓</span>
                 <div className="flex-1 text-left">
-                  <div className="font-bold text-foreground">Dúvidas</div>
-                  <div className="text-xs text-muted-foreground">Tire suas dúvidas sobre o sistema</div>
+                  <div className="font-bold text-white">Dúvidas</div>
+                  <div className="text-xs text-white/60">Tire suas dúvidas sobre o sistema</div>
                 </div>
               </a>
               <a
@@ -534,12 +537,12 @@ const Index = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => { trackEvent("click_wa_pagamento"); setWaChoiceOpen(false); }}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-border hover:border-green-500 hover:bg-green-500/5 transition-all"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-white/15 bg-white/5 hover:border-primary hover:bg-primary/10 transition-all"
               >
-                <span className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center text-xl">💠</span>
+                <span className="w-10 h-10 rounded-full bg-white border border-primary/40 flex items-center justify-center text-xl">💠</span>
                 <div className="flex-1 text-left">
-                  <div className="font-bold text-foreground">Pagamento</div>
-                  <div className="text-xs text-muted-foreground">Planos, cobrança e formas de pagamento</div>
+                  <div className="font-bold text-white">Pagamento</div>
+                  <div className="text-xs text-white/60">Planos, cobrança e formas de pagamento</div>
                 </div>
               </a>
             </div>
