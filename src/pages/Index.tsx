@@ -506,10 +506,10 @@ const Index = () => {
         rel="noopener noreferrer"
         onClick={() => trackEvent("click_access_site_floating")}
         aria-label="Acessar o site"
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-full font-bold text-base shadow-2xl border-2 border-white/20 hover:brightness-110 transition-all duration-300 ${
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-full font-bold text-base shadow-lg hover:brightness-110 transition-all duration-300 ${
           showFloatingCta ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-6 pointer-events-none"
         }`}
-        style={{ boxShadow: "0 10px 30px hsl(var(--primary) / 0.55)" }}
+        style={{ backgroundColor: "hsl(var(--primary) / 1)", filter: "brightness(0.85)", boxShadow: "0 8px 24px rgba(0,0,0,0.45)" }}
       >
         Acessar o site
         <ExternalLink className="w-4 h-4" />
