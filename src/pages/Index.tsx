@@ -312,6 +312,18 @@ const Index = () => {
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  // Esconde o botão flutuante quando o CTA principal entra na tela
+  useEffect(() => {
+    const el = mainCtaRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setShowFloatingCta(!entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   const trackEvent = (event_type: string) => {
     const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
     let geo: any = {};
