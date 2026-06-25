@@ -15,9 +15,11 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const mainCtaRef = useRef<HTMLAnchorElement>(null);
   const { waUrl } = useWhatsappNumber();
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const [waChoiceOpen, setWaChoiceOpen] = useState(false);
+  const [showFloatingCta, setShowFloatingCta] = useState(true);
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
     color: "#ff1a1a",
