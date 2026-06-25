@@ -15,9 +15,11 @@ const VIDEO_URL = "/uploads/video-demo.mp4";
 
 const Index = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const mainCtaRef = useRef<HTMLAnchorElement>(null);
   const { waUrl } = useWhatsappNumber();
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const [waChoiceOpen, setWaChoiceOpen] = useState(false);
+  const [showFloatingCta, setShowFloatingCta] = useState(true);
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
     color: "#ff1a1a",
@@ -310,6 +312,18 @@ const Index = () => {
     return () => { supabase.removeChannel(channel); };
   }, []);
 
+  // Esconde o botão flutuante quando o CTA principal entra na tela
+  useEffect(() => {
+    const el = mainCtaRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setShowFloatingCta(!entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   const trackEvent = (event_type: string) => {
     const sessionId = sessionStorage.getItem("site_visit_session") || crypto.randomUUID();
     let geo: any = {};
@@ -450,6 +464,7 @@ const Index = () => {
         </div>
 
         <a
+          ref={mainCtaRef}
           href={REDIRECT_URL}
           target="_blank"
           rel="noopener noreferrer"
@@ -483,6 +498,22 @@ const Index = () => {
       <FakeNotifications />
       <FakeTrialNotifications />
       <FakeWhatsappNotifications />
+
+      {/* Floating "Acessar o site" CTA — some quando o botão principal entra na tela */}
+      <a
+        href={REDIRECT_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackEvent("click_access_site_floating")}
+        aria-label="Acessar o site"
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-full font-bold text-base shadow-2xl border-2 border-white/20 hover:brightness-110 transition-all duration-300 ${
+          showFloatingCta ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-6 pointer-events-none"
+        }`}
+        style={{ boxShadow: "0 10px 30px hsl(var(--primary) / 0.55)" }}
+      >
+        Acessar o site
+        <ExternalLink className="w-4 h-4" />
+      </a>
 
       {/* Floating WhatsApp */}
       <button
