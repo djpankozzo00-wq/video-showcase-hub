@@ -464,6 +464,7 @@ const Index = () => {
         </div>
 
         <a
+          ref={mainCtaRef}
           href={REDIRECT_URL}
           target="_blank"
           rel="noopener noreferrer"
