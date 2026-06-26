@@ -36,6 +36,8 @@ const AdminPanel = () => {
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
+  const [generatedPin, setGeneratedPin] = useState<string>("");
+  const [pinCopied, setPinCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
