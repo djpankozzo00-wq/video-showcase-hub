@@ -246,6 +246,7 @@ const AdminPanel = () => {
     fetchLocationMode();
     fetchMarquee();
     fetchWhatsapp();
+    loadPinHistory();
     fetchLive();
     fetchStats();
     fetchChart();
