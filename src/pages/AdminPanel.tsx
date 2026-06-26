@@ -1002,7 +1002,7 @@ const AdminPanel = () => {
             <h2 className="text-sm font-medium text-foreground">Gerar senha de 4 dígitos</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Clique em copiar para usar.
+            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Senhas geradas ficam no histórico por 7 dias e nunca se repetem nesse período.
           </p>
 
           <div className="flex items-center gap-3 flex-wrap">
@@ -1011,13 +1011,41 @@ const AdminPanel = () => {
             </div>
             <button
               onClick={() => {
-                const digits = ["0","1","2","3","4","5","6","7","8","9"];
-                for (let i = digits.length - 1; i > 0; i--) {
-                  const j = Math.floor(Math.random() * (i + 1));
-                  [digits[i], digits[j]] = [digits[j], digits[i]];
+                const current = loadPinHistory();
+                const used = new Set(current.map((p) => p.pin));
+                let pin = "";
+                let tries = 0;
+                const maxTries = 2000;
+                while (tries < maxTries) {
+                  const digits = ["0","1","2","3","4","5","6","7","8","9"];
+                  for (let i = digits.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [digits[i], digits[j]] = [digits[j], digits[i]];
+                  }
+                  const candidate = digits.slice(0, 4).join("");
+                  if (!used.has(candidate)) {
+                    pin = candidate;
+                    break;
+                  }
+                  tries++;
                 }
-                setGeneratedPin(digits.slice(0, 4).join(""));
+                if (!pin) {
+                  // fallback: shouldn't ever happen (max 5040 unique pins)
+                  const digits = ["0","1","2","3","4","5","6","7","8","9"];
+                  for (let i = digits.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [digits[i], digits[j]] = [digits[j], digits[i]];
+                  }
+                  pin = digits.slice(0, 4).join("");
+                  setPinDuplicateWarning(`⚠️ Atenção: senha ${pin} já existe no histórico (não foi possível gerar uma nova única).`);
+                  alert(`Atenção: a senha ${pin} é repetida! Não foi possível gerar uma nova única.`);
+                } else {
+                  setPinDuplicateWarning("");
+                }
+                setGeneratedPin(pin);
                 setPinCopied(false);
+                const next = [{ pin, createdAt: Date.now() }, ...current].slice(0, 200);
+                persistPinHistory(next);
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm"
             >
@@ -1042,7 +1070,70 @@ const AdminPanel = () => {
               {pinCopied ? "Copiado!" : "Copiar"}
             </button>
           </div>
+
+          {pinDuplicateWarning && (
+            <div className="text-xs text-destructive font-semibold p-2 rounded-md border border-destructive/40 bg-destructive/10">
+              {pinDuplicateWarning}
+            </div>
+          )}
+
+          <div className="space-y-2 pt-2 border-t border-border">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                Histórico ({pinHistory.length})
+              </h3>
+              {pinHistory.length > 0 && (
+                <button
+                  onClick={() => {
+                    if (confirm("Limpar todo o histórico de senhas?")) {
+                      persistPinHistory([]);
+                    }
+                  }}
+                  className="text-[11px] text-muted-foreground hover:text-destructive transition-colors inline-flex items-center gap-1"
+                >
+                  <Trash2 className="w-3 h-3" /> Limpar
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Senhas são removidas automaticamente após 7 dias.
+            </p>
+            {pinHistory.length === 0 ? (
+              <p className="text-xs text-muted-foreground italic py-2">Nenhuma senha gerada ainda.</p>
+            ) : (
+              <ul className="space-y-1.5 max-h-64 overflow-y-auto">
+                {pinHistory.map((item) => {
+                  const id = `${item.pin}-${item.createdAt}`;
+                  const date = new Date(item.createdAt);
+                  return (
+                    <li key={id} className="flex items-center gap-2 px-3 py-2 rounded-md bg-secondary border border-border">
+                      <span className="font-mono text-lg tracking-[0.3em] text-foreground flex-1">{item.pin}</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {date.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(item.pin);
+                            setCopiedPinId(id);
+                            setTimeout(() => setCopiedPinId(""), 2000);
+                          } catch {
+                            alert("Não foi possível copiar.");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md border border-border hover:bg-background transition-colors"
+                      >
+                        <Copy className="w-3 h-3" />
+                        {copiedPinId === id ? "Copiado!" : "Copiar"}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </div>
+
 
         {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
