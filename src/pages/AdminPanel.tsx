@@ -38,6 +38,34 @@ const AdminPanel = () => {
   const [whatsappSaved, setWhatsappSaved] = useState(false);
   const [generatedPin, setGeneratedPin] = useState<string>("");
   const [pinCopied, setPinCopied] = useState(false);
+  const [copiedPinId, setCopiedPinId] = useState<string>("");
+  const [pinHistory, setPinHistory] = useState<Array<{ pin: string; createdAt: number }>>([]);
+  const [pinDuplicateWarning, setPinDuplicateWarning] = useState<string>("");
+
+  const PIN_HISTORY_KEY = "admin_pin_history_v1";
+  const PIN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+  const loadPinHistory = () => {
+    try {
+      const raw = localStorage.getItem(PIN_HISTORY_KEY);
+      const arr: Array<{ pin: string; createdAt: number }> = raw ? JSON.parse(raw) : [];
+      const now = Date.now();
+      const fresh = arr.filter((p) => now - p.createdAt < PIN_TTL_MS);
+      if (fresh.length !== arr.length) {
+        localStorage.setItem(PIN_HISTORY_KEY, JSON.stringify(fresh));
+      }
+      setPinHistory(fresh);
+      return fresh;
+    } catch {
+      setPinHistory([]);
+      return [];
+    }
+  };
+
+  const persistPinHistory = (list: Array<{ pin: string; createdAt: number }>) => {
+    localStorage.setItem(PIN_HISTORY_KEY, JSON.stringify(list));
+    setPinHistory(list);
+  };
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
