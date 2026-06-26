@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle, KeyRound, Copy } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
@@ -36,6 +36,8 @@ const AdminPanel = () => {
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
+  const [generatedPin, setGeneratedPin] = useState<string>("");
+  const [pinCopied, setPinCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -964,8 +966,54 @@ const AdminPanel = () => {
           </div>
         </div>
 
+        {/* Gerador de senha de 4 dígitos */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Gerar senha de 4 dígitos</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Clique em copiar para usar.
+          </p>
 
-
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex-1 min-w-[140px] px-4 py-3 rounded-lg bg-secondary border border-border font-mono text-2xl tracking-[0.5em] text-center text-foreground select-all">
+              {generatedPin || "----"}
+            </div>
+            <button
+              onClick={() => {
+                const digits = ["0","1","2","3","4","5","6","7","8","9"];
+                for (let i = digits.length - 1; i > 0; i--) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [digits[i], digits[j]] = [digits[j], digits[i]];
+                }
+                setGeneratedPin(digits.slice(0, 4).join(""));
+                setPinCopied(false);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Gerar
+            </button>
+            <button
+              onClick={async () => {
+                if (!generatedPin) return;
+                try {
+                  await navigator.clipboard.writeText(generatedPin);
+                  setPinCopied(true);
+                  setTimeout(() => setPinCopied(false), 2000);
+                } catch {
+                  alert("Não foi possível copiar.");
+                }
+              }}
+              disabled={!generatedPin}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border hover:bg-secondary transition-colors text-sm disabled:opacity-50"
+            >
+              <Copy className="w-4 h-4" />
+              {pinCopied ? "Copiado!" : "Copiar"}
+            </button>
+          </div>
+        </div>
 
         {/* Upload */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
