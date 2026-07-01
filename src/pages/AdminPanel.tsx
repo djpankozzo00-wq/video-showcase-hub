@@ -1099,6 +1099,31 @@ const AdminPanel = () => {
               Gerar
             </button>
             <button
+              onClick={() => {
+                // DEMO: simula o aviso de senha repetida (já gerada antes e removida do histórico)
+                const archive = loadPinArchive();
+                let demoPin = archive[0]?.pin ?? "";
+                let demoAt = archive[0]?.createdAt ?? 0;
+                if (!demoPin) {
+                  // Se nunca gerou nada, cria um exemplo fictício
+                  demoPin = "1234";
+                  demoAt = Date.now() - 10 * 24 * 60 * 60 * 1000; // "10 dias atrás"
+                }
+                const prevDate = new Date(demoAt).toLocaleString("pt-BR", {
+                  day: "2-digit", month: "2-digit", year: "2-digit",
+                  hour: "2-digit", minute: "2-digit",
+                });
+                const warning = `⚠️ [EXEMPLO] A senha ${demoPin} já foi gerada em ${prevDate} e foi removida do histórico (mais de 7 dias). Está se repetindo agora.`;
+                setGeneratedPin(demoPin);
+                setPinDuplicateWarning(warning);
+                setPinCopied(false);
+                alert(warning);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors text-sm"
+            >
+              ⚠️ Exemplo repetido
+            </button>
+            <button
               onClick={async () => {
                 if (!generatedPin) return;
                 try {
