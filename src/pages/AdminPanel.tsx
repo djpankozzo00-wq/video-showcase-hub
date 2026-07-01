@@ -43,6 +43,7 @@ const AdminPanel = () => {
   const [pinDuplicateWarning, setPinDuplicateWarning] = useState<string>("");
 
   const PIN_HISTORY_KEY = "admin_pin_history_v1";
+  const PIN_ARCHIVE_KEY = "admin_pin_archive_v1";
   const PIN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
   const loadPinHistory = () => {
@@ -65,6 +66,23 @@ const AdminPanel = () => {
   const persistPinHistory = (list: Array<{ pin: string; createdAt: number }>) => {
     localStorage.setItem(PIN_HISTORY_KEY, JSON.stringify(list));
     setPinHistory(list);
+  };
+
+  const loadPinArchive = (): Array<{ pin: string; createdAt: number }> => {
+    try {
+      const raw = localStorage.getItem(PIN_ARCHIVE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const appendToPinArchive = (pin: string, createdAt: number) => {
+    const arr = loadPinArchive();
+    arr.unshift({ pin, createdAt });
+    // Mantém no máximo 5040 entradas (todas combinações possíveis sem repetição)
+    const trimmed = arr.slice(0, 5040);
+    localStorage.setItem(PIN_ARCHIVE_KEY, JSON.stringify(trimmed));
   };
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
