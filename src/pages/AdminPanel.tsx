@@ -1020,7 +1020,7 @@ const AdminPanel = () => {
             <h2 className="text-sm font-medium text-foreground">Gerar senha de 4 dígitos</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Senhas geradas ficam no histórico por 7 dias e nunca se repetem nesse período.
+            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Senhas geradas ficam no histórico por 7 dias e nunca se repetem nesse período. Além disso, mantemos um arquivo permanente e avisamos se uma senha já foi gerada antes (mesmo já removida do histórico).
           </p>
 
           <div className="flex items-center gap-3 flex-wrap">
