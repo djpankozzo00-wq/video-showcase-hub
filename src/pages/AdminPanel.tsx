@@ -43,6 +43,7 @@ const AdminPanel = () => {
   const [pinDuplicateWarning, setPinDuplicateWarning] = useState<string>("");
 
   const PIN_HISTORY_KEY = "admin_pin_history_v1";
+  const PIN_ARCHIVE_KEY = "admin_pin_archive_v1";
   const PIN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
   const loadPinHistory = () => {
@@ -65,6 +66,23 @@ const AdminPanel = () => {
   const persistPinHistory = (list: Array<{ pin: string; createdAt: number }>) => {
     localStorage.setItem(PIN_HISTORY_KEY, JSON.stringify(list));
     setPinHistory(list);
+  };
+
+  const loadPinArchive = (): Array<{ pin: string; createdAt: number }> => {
+    try {
+      const raw = localStorage.getItem(PIN_ARCHIVE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const appendToPinArchive = (pin: string, createdAt: number) => {
+    const arr = loadPinArchive();
+    arr.unshift({ pin, createdAt });
+    // Mantém no máximo 5040 entradas (todas combinações possíveis sem repetição)
+    const trimmed = arr.slice(0, 5040);
+    localStorage.setItem(PIN_ARCHIVE_KEY, JSON.stringify(trimmed));
   };
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -1002,7 +1020,7 @@ const AdminPanel = () => {
             <h2 className="text-sm font-medium text-foreground">Gerar senha de 4 dígitos</h2>
           </div>
           <p className="text-xs text-muted-foreground">
-            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Senhas geradas ficam no histórico por 7 dias e nunca se repetem nesse período.
+            Gera uma senha numérica de 4 dígitos sem repetir nenhum dígito. Senhas geradas ficam no histórico por 7 dias e nunca se repetem nesse período. Além disso, mantemos um arquivo permanente e avisamos se uma senha já foi gerada antes (mesmo já removida do histórico).
           </p>
 
           <div className="flex items-center gap-3 flex-wrap">
@@ -1012,40 +1030,68 @@ const AdminPanel = () => {
             <button
               onClick={() => {
                 const current = loadPinHistory();
-                const used = new Set(current.map((p) => p.pin));
-                let pin = "";
-                let tries = 0;
-                const maxTries = 2000;
-                while (tries < maxTries) {
+                const archive = loadPinArchive();
+                const usedActive = new Set(current.map((p) => p.pin));
+                const archiveMap = new Map(archive.map((p) => [p.pin, p.createdAt]));
+
+                const shuffleDigits = () => {
                   const digits = ["0","1","2","3","4","5","6","7","8","9"];
                   for (let i = digits.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [digits[i], digits[j]] = [digits[j], digits[i]];
                   }
-                  const candidate = digits.slice(0, 4).join("");
-                  if (!used.has(candidate)) {
+                  return digits.slice(0, 4).join("");
+                };
+
+                // 1ª tentativa: nunca vista (nem no histórico ativo, nem no arquivo permanente)
+                let pin = "";
+                let tries = 0;
+                const maxTries = 3000;
+                while (tries < maxTries) {
+                  const candidate = shuffleDigits();
+                  if (!usedActive.has(candidate) && !archiveMap.has(candidate)) {
                     pin = candidate;
                     break;
                   }
                   tries++;
                 }
+
+                let warning = "";
+
+                // 2ª tentativa: aceitar uma que só está no arquivo permanente (já foi gerada antes mas saiu do histórico)
                 if (!pin) {
-                  // fallback: shouldn't ever happen (max 5040 unique pins)
-                  const digits = ["0","1","2","3","4","5","6","7","8","9"];
-                  for (let i = digits.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [digits[i], digits[j]] = [digits[j], digits[i]];
+                  tries = 0;
+                  while (tries < maxTries) {
+                    const candidate = shuffleDigits();
+                    if (!usedActive.has(candidate) && archiveMap.has(candidate)) {
+                      pin = candidate;
+                      const prevAt = archiveMap.get(candidate)!;
+                      const prevDate = new Date(prevAt).toLocaleString("pt-BR", {
+                        day: "2-digit", month: "2-digit", year: "2-digit",
+                        hour: "2-digit", minute: "2-digit",
+                      });
+                      warning = `⚠️ Atenção: a senha ${candidate} já foi gerada em ${prevDate} e foi removida do histórico (mais de 7 dias). Está se repetindo agora.`;
+                      alert(warning);
+                      break;
+                    }
+                    tries++;
                   }
-                  pin = digits.slice(0, 4).join("");
-                  setPinDuplicateWarning(`⚠️ Atenção: senha ${pin} já existe no histórico (não foi possível gerar uma nova única).`);
-                  alert(`Atenção: a senha ${pin} é repetida! Não foi possível gerar uma nova única.`);
-                } else {
-                  setPinDuplicateWarning("");
                 }
+
+                // Fallback extremo: todas as combinações já usadas
+                if (!pin) {
+                  pin = shuffleDigits();
+                  warning = `⚠️ Atenção: a senha ${pin} é repetida! Todas as combinações possíveis já foram geradas.`;
+                  alert(warning);
+                }
+
+                setPinDuplicateWarning(warning);
                 setGeneratedPin(pin);
                 setPinCopied(false);
-                const next = [{ pin, createdAt: Date.now() }, ...current].slice(0, 200);
+                const createdAt = Date.now();
+                const next = [{ pin, createdAt }, ...current.filter((p) => p.pin !== pin)].slice(0, 200);
                 persistPinHistory(next);
+                appendToPinArchive(pin, createdAt);
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:brightness-110 transition-all text-sm"
             >
