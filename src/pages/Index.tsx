@@ -6,6 +6,7 @@ import WhatsappIcon from "@/assets/whatsapp-icon.png";
 import FakeNotifications from "@/components/FakeNotifications";
 import FakeTrialNotifications from "@/components/FakeTrialNotifications";
 import FakeWhatsappNotifications from "@/components/FakeWhatsappNotifications";
+import CongratsPopup from "@/components/CongratsPopup";
 import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
 
@@ -344,6 +345,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <CongratsPopup />
 
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
