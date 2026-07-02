@@ -640,6 +640,25 @@ const AdminPanel = () => {
           </button>
         </div>
 
+        {/* Disparar animação de parabéns com confete */}
+        <div className="bg-card border border-border rounded-xl p-6 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-medium text-foreground">Animação "Parabéns — 15 Dias Grátis"</h2>
+            <p className="text-xs text-muted-foreground mt-1">Personagem animado + confete no centro do site (5s). Aparece automaticamente só na 1ª visita.</p>
+          </div>
+          <button
+            onClick={async () => {
+              const ch = supabase.channel("congrats-popup");
+              await ch.subscribe();
+              await ch.send({ type: "broadcast", event: "trigger", payload: {} });
+              setTimeout(() => supabase.removeChannel(ch), 500);
+            }}
+            className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 transition"
+          >
+            Disparar agora
+          </button>
+        </div>
+
         {/* Histórico de visitas (24h) — tempo real */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
