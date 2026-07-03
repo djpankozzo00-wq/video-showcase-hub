@@ -485,16 +485,7 @@ const Index = () => {
           <span className="text-sm font-extrabold uppercase tracking-wider" style={{ color: "#000000", textShadow: "0 0 8px rgba(0,0,0,0.6), 0 0 20px rgba(0,0,0,0.4)" }}>
             Escaneia ou clica pra baixar
           </span>
-          <svg viewBox="0 0 24 24" fill="none" className="arrow-down-anim" style={{ width: 96, height: 96 }}>
-            <path d="M12 4v16m0 0l-7-7m7 7l7-7" stroke="#000000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <style>{`
-            @keyframes arrowDownAnim {
-              0%,100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px rgba(0,0,0,0.4)); }
-              50%     { transform: translateY(14px) scale(1.15); filter: drop-shadow(0 0 16px rgba(255,26,26,0.7)); }
-            }
-            .arrow-down-anim { animation: arrowDownAnim 1s ease-in-out infinite; transform-origin: center; }
-          `}</style>
+          <AnimatedArrow id={arrowStyle} size={96} color="#000000" />
         </div>
 
         <a
