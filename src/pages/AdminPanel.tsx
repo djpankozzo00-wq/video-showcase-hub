@@ -229,6 +229,29 @@ const AdminPanel = () => {
     setSavingMarquee(false);
   };
 
+  const fetchArrowStyle = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "arrow_style")
+      .maybeSingle();
+    if (data?.value) setArrowStyle(data.value);
+  };
+
+  const saveArrowStyle = async (id: string) => {
+    setArrowStyle(id);
+    setSavingArrow(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert([{ key: "arrow_style", value: id }], { onConflict: "key" });
+    if (error) {
+      console.error("arrow save error", error);
+      alert("Não foi possível salvar a seta.");
+    }
+    setSavingArrow(false);
+  };
+
+
   const fetchWhatsapp = async () => {
     const { data } = await supabase
       .from("site_settings")
