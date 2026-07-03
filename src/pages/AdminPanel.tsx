@@ -289,6 +289,8 @@ const AdminPanel = () => {
     fetchCurrentVideo();
     fetchLocationMode();
     fetchMarquee();
+    fetchArrowStyle();
+    ensureArrowStyles();
     fetchWhatsapp();
     loadPinHistory();
     fetchLive();
