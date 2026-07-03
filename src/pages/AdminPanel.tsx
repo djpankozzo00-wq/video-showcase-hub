@@ -1008,6 +1008,51 @@ const AdminPanel = () => {
           </div>
         </div>
 
+        {/* Estilo da seta "Escaneia ou clica pra baixar" */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MoveDown className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Seta do site (Escaneia ou clica)</h2>
+            {savingArrow && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Escolha entre {ARROW_PRESETS.length} combinações de formato e animação. A mudança é aplicada em tempo real no site principal.
+          </p>
+
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+            <span className="text-xs text-muted-foreground">Atual:</span>
+            <AnimatedArrow id={arrowStyle} size={48} color="#000000" />
+            <span className="text-xs font-semibold text-foreground">
+              {ARROW_PRESETS.find((p) => p.id === arrowStyle)?.label ?? arrowStyle}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[420px] overflow-y-auto p-1">
+            {ARROW_PRESETS.map((p) => {
+              const selected = p.id === arrowStyle;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => saveArrowStyle(p.id)}
+                  className={`flex flex-col items-center justify-center gap-1 p-2 rounded-lg border transition-all ${
+                    selected
+                      ? "border-primary bg-primary/10 ring-2 ring-primary"
+                      : "border-border bg-background hover:border-primary/50 hover:bg-muted"
+                  }`}
+                  title={p.label}
+                >
+                  <div className="h-12 flex items-center justify-center">
+                    <AnimatedArrow id={p.id} size={40} color="#000000" />
+                  </div>
+                  <span className="text-[10px] text-foreground text-center leading-tight line-clamp-2">
+                    {p.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Número do WhatsApp */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
