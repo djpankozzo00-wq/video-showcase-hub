@@ -96,7 +96,7 @@ const CongratsPopup = () => {
 
   const runVisualEffects = () => {
     const end = Date.now() + DURATION;
-    const colors = ["#ff1a1a", "#ffd700", "#ffffff", "#ff6b6b", "#00e5ff", "#9d4dff"];
+    const colors = ["#ff1a1a", "#ffffff", "#000000"];
 
     // Rajada inicial de confete
     confetti({
@@ -140,8 +140,8 @@ const CongratsPopup = () => {
       }
       const x = 0.15 + Math.random() * 0.7;
       const y = 0.15 + Math.random() * 0.35;
-      const firework = ["#ff1a1a", "#ffd700", "#00e5ff", "#9d4dff", "#39ff14"][
-        Math.floor(Math.random() * 5)
+      const firework = ["#ff1a1a", "#ffffff", "#000000"][
+        Math.floor(Math.random() * 3)
       ];
       confetti({
         particleCount: 80,
