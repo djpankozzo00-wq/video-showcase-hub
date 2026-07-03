@@ -9,6 +9,7 @@ import FakeWhatsappNotifications from "@/components/FakeWhatsappNotifications";
 import CongratsPopup from "@/components/CongratsPopup";
 import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
+import { AnimatedArrow, DEFAULT_ARROW_ID, ensureArrowStyles } from "@/components/ArrowPresets";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
