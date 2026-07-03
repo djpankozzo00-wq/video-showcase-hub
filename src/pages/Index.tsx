@@ -288,15 +288,17 @@ const Index = () => {
 
   // Marquee LED dinâmico (texto, cor, efeito) via site_settings em tempo real
   useEffect(() => {
+    ensureArrowStyles();
     const applyRow = (key: string, value: string) => {
       if (key === "marquee_text" && value) setMarquee((m) => ({ ...m, text: value }));
       else if (key === "marquee_color" && value) setMarquee((m) => ({ ...m, color: value }));
       else if (key === "marquee_effect" && value) setMarquee((m) => ({ ...m, effect: value }));
+      else if (key === "arrow_style" && value) setArrowStyle(value);
     };
     supabase
       .from("site_settings")
       .select("key,value")
-      .in("key", ["marquee_text", "marquee_color", "marquee_effect"])
+      .in("key", ["marquee_text", "marquee_color", "marquee_effect", "arrow_style"])
       .then(({ data }) => {
         (data ?? []).forEach((r: any) => applyRow(r.key, r.value));
       });
