@@ -9,6 +9,7 @@ import FakeWhatsappNotifications from "@/components/FakeWhatsappNotifications";
 import CongratsPopup from "@/components/CongratsPopup";
 import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
+import { AnimatedArrow, DEFAULT_ARROW_ID, ensureArrowStyles } from "@/components/ArrowPresets";
 
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
@@ -21,6 +22,7 @@ const Index = () => {
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const [waChoiceOpen, setWaChoiceOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(true);
+  const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
     color: "#ff1a1a",
@@ -286,15 +288,17 @@ const Index = () => {
 
   // Marquee LED dinâmico (texto, cor, efeito) via site_settings em tempo real
   useEffect(() => {
+    ensureArrowStyles();
     const applyRow = (key: string, value: string) => {
       if (key === "marquee_text" && value) setMarquee((m) => ({ ...m, text: value }));
       else if (key === "marquee_color" && value) setMarquee((m) => ({ ...m, color: value }));
       else if (key === "marquee_effect" && value) setMarquee((m) => ({ ...m, effect: value }));
+      else if (key === "arrow_style" && value) setArrowStyle(value);
     };
     supabase
       .from("site_settings")
       .select("key,value")
-      .in("key", ["marquee_text", "marquee_color", "marquee_effect"])
+      .in("key", ["marquee_text", "marquee_color", "marquee_effect", "arrow_style"])
       .then(({ data }) => {
         (data ?? []).forEach((r: any) => applyRow(r.key, r.value));
       });
@@ -481,16 +485,7 @@ const Index = () => {
           <span className="text-sm font-extrabold uppercase tracking-wider" style={{ color: "#000000", textShadow: "0 0 8px rgba(0,0,0,0.6), 0 0 20px rgba(0,0,0,0.4)" }}>
             Escaneia ou clica pra baixar
           </span>
-          <svg viewBox="0 0 24 24" fill="none" className="arrow-down-anim" style={{ width: 96, height: 96 }}>
-            <path d="M12 4v16m0 0l-7-7m7 7l7-7" stroke="#000000" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <style>{`
-            @keyframes arrowDownAnim {
-              0%,100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px rgba(0,0,0,0.4)); }
-              50%     { transform: translateY(14px) scale(1.15); filter: drop-shadow(0 0 16px rgba(255,26,26,0.7)); }
-            }
-            .arrow-down-anim { animation: arrowDownAnim 1s ease-in-out infinite; transform-origin: center; }
-          `}</style>
+          <AnimatedArrow id={arrowStyle} size={96} color="#000000" />
         </div>
 
         <a

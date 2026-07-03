@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle, KeyRound, Copy } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle, KeyRound, Copy, MoveDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
+import { ARROW_PRESETS, DEFAULT_ARROW_ID, AnimatedArrow, ensureArrowStyles } from "@/components/ArrowPresets";
 
 const ADMIN_PASSWORD = "031";
 const REDIRECT_URL = "https://comandafacilx.netlify.app/";
@@ -33,6 +34,8 @@ const AdminPanel = () => {
   const [marqueeEffect, setMarqueeEffect] = useState<"flicker" | "blink" | "pulse" | "rainbow" | "none">("flicker");
   const [savingMarquee, setSavingMarquee] = useState(false);
   const [marqueeSaved, setMarqueeSaved] = useState(false);
+  const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
+  const [savingArrow, setSavingArrow] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
@@ -226,6 +229,29 @@ const AdminPanel = () => {
     setSavingMarquee(false);
   };
 
+  const fetchArrowStyle = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "arrow_style")
+      .maybeSingle();
+    if (data?.value) setArrowStyle(data.value);
+  };
+
+  const saveArrowStyle = async (id: string) => {
+    setArrowStyle(id);
+    setSavingArrow(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert([{ key: "arrow_style", value: id }], { onConflict: "key" });
+    if (error) {
+      console.error("arrow save error", error);
+      alert("Não foi possível salvar a seta.");
+    }
+    setSavingArrow(false);
+  };
+
+
   const fetchWhatsapp = async () => {
     const { data } = await supabase
       .from("site_settings")
@@ -263,6 +289,8 @@ const AdminPanel = () => {
     fetchCurrentVideo();
     fetchLocationMode();
     fetchMarquee();
+    fetchArrowStyle();
+    ensureArrowStyles();
     fetchWhatsapp();
     loadPinHistory();
     fetchLive();
@@ -977,6 +1005,51 @@ const AdminPanel = () => {
                 <CheckCircle className="w-3.5 h-3.5" /> Aplicado em tempo real
               </span>
             )}
+          </div>
+        </div>
+
+        {/* Estilo da seta "Escaneia ou clica pra baixar" */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MoveDown className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Seta do site (Escaneia ou clica)</h2>
+            {savingArrow && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Escolha entre {ARROW_PRESETS.length} combinações de formato e animação. A mudança é aplicada em tempo real no site principal.
+          </p>
+
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+            <span className="text-xs text-muted-foreground">Atual:</span>
+            <AnimatedArrow id={arrowStyle} size={48} color="#000000" />
+            <span className="text-xs font-semibold text-foreground">
+              {ARROW_PRESETS.find((p) => p.id === arrowStyle)?.label ?? arrowStyle}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[420px] overflow-y-auto p-1">
+            {ARROW_PRESETS.map((p) => {
+              const selected = p.id === arrowStyle;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => saveArrowStyle(p.id)}
+                  className={`flex flex-col items-center justify-center gap-1 p-2 rounded-lg border transition-all ${
+                    selected
+                      ? "border-primary bg-primary/10 ring-2 ring-primary"
+                      : "border-border bg-background hover:border-primary/50 hover:bg-muted"
+                  }`}
+                  title={p.label}
+                >
+                  <div className="h-12 flex items-center justify-center">
+                    <AnimatedArrow id={p.id} size={40} color="#000000" />
+                  </div>
+                  <span className="text-[10px] text-foreground text-center leading-tight line-clamp-2">
+                    {p.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
