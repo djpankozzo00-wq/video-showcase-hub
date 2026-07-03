@@ -34,6 +34,8 @@ const AdminPanel = () => {
   const [marqueeEffect, setMarqueeEffect] = useState<"flicker" | "blink" | "pulse" | "rainbow" | "none">("flicker");
   const [savingMarquee, setSavingMarquee] = useState(false);
   const [marqueeSaved, setMarqueeSaved] = useState(false);
+  const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
+  const [savingArrow, setSavingArrow] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
