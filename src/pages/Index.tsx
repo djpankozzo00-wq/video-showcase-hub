@@ -22,6 +22,7 @@ const Index = () => {
   const [userLocation, setUserLocation] = useState<{ city?: string; region?: string }>({});
   const [waChoiceOpen, setWaChoiceOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(true);
+  const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
     color: "#ff1a1a",
