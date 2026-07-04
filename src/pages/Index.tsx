@@ -23,6 +23,7 @@ const Index = () => {
   const [waChoiceOpen, setWaChoiceOpen] = useState(false);
   const [showFloatingCta, setShowFloatingCta] = useState(true);
   const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
+  const [arrowSize, setArrowSize] = useState<number>(96);
   const [marquee, setMarquee] = useState<{ text: string; color: string; effect: string }>({
     text: "★ Teste 15 Dias Grátis Sem Compromisso !!",
     color: "#ff1a1a",
@@ -294,11 +295,15 @@ const Index = () => {
       else if (key === "marquee_color" && value) setMarquee((m) => ({ ...m, color: value }));
       else if (key === "marquee_effect" && value) setMarquee((m) => ({ ...m, effect: value }));
       else if (key === "arrow_style" && value) setArrowStyle(value);
+      else if (key === "arrow_size" && value) {
+        const n = parseInt(value, 10);
+        if (!isNaN(n) && n >= 24 && n <= 240) setArrowSize(n);
+      }
     };
     supabase
       .from("site_settings")
       .select("key,value")
-      .in("key", ["marquee_text", "marquee_color", "marquee_effect", "arrow_style"])
+      .in("key", ["marquee_text", "marquee_color", "marquee_effect", "arrow_style", "arrow_size"])
       .then(({ data }) => {
         (data ?? []).forEach((r: any) => applyRow(r.key, r.value));
       });
