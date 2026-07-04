@@ -20,7 +20,7 @@ const FakeWhatsappNotifications = () => {
       setVisible(true);
       markFakeNotifShown();
       clearTimeout(hideTimeout);
-      hideTimeout = setTimeout(() => setVisible(false), 4000);
+      hideTimeout = setTimeout(() => setVisible(false), 12000);
     };
 
     const mostrar = () => _mostrar();
