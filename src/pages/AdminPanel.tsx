@@ -35,6 +35,7 @@ const AdminPanel = () => {
   const [savingMarquee, setSavingMarquee] = useState(false);
   const [marqueeSaved, setMarqueeSaved] = useState(false);
   const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
+  const [arrowSize, setArrowSize] = useState<number>(96);
   const [savingArrow, setSavingArrow] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
@@ -232,10 +233,15 @@ const AdminPanel = () => {
   const fetchArrowStyle = async () => {
     const { data } = await supabase
       .from("site_settings")
-      .select("value")
-      .eq("key", "arrow_style")
-      .maybeSingle();
-    if (data?.value) setArrowStyle(data.value);
+      .select("key,value")
+      .in("key", ["arrow_style", "arrow_size"]);
+    (data ?? []).forEach((r: any) => {
+      if (r.key === "arrow_style" && r.value) setArrowStyle(r.value);
+      else if (r.key === "arrow_size" && r.value) {
+        const n = parseInt(r.value, 10);
+        if (!isNaN(n)) setArrowSize(n);
+      }
+    });
   };
 
   const saveArrowStyle = async (id: string) => {
@@ -247,6 +253,18 @@ const AdminPanel = () => {
     if (error) {
       console.error("arrow save error", error);
       alert("Não foi possível salvar a seta.");
+    }
+    setSavingArrow(false);
+  };
+
+  const saveArrowSize = async (size: number) => {
+    setArrowSize(size);
+    setSavingArrow(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert([{ key: "arrow_size", value: String(size) }], { onConflict: "key" });
+    if (error) {
+      console.error("arrow size save error", error);
     }
     setSavingArrow(false);
   };

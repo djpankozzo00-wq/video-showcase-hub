@@ -490,7 +490,7 @@ const Index = () => {
           <span className="text-sm font-extrabold uppercase tracking-wider" style={{ color: "#000000", textShadow: "0 0 8px rgba(0,0,0,0.6), 0 0 20px rgba(0,0,0,0.4)" }}>
             Escaneia ou clica pra baixar
           </span>
-          <AnimatedArrow id={arrowStyle} size={96} color="#000000" />
+          <AnimatedArrow id={arrowStyle} size={arrowSize} color="#000000" />
         </div>
 
         <a
