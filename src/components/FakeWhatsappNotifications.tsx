@@ -20,7 +20,7 @@ const FakeWhatsappNotifications = () => {
       setVisible(true);
       markFakeNotifShown();
       clearTimeout(hideTimeout);
-      hideTimeout = setTimeout(() => setVisible(false), 4000);
+      hideTimeout = setTimeout(() => setVisible(false), 12000);
     };
 
     const mostrar = () => _mostrar();
@@ -59,7 +59,7 @@ const FakeWhatsappNotifications = () => {
       href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-60 left-5 z-50 max-w-xs rounded-xl shadow-2xl p-3 flex items-start gap-3 animate-in slide-in-from-left-5 fade-in duration-300 border-2"
+      className="fixed top-56 left-0 z-50 max-w-xs rounded-xl shadow-2xl p-3 flex items-start gap-3 notif-cross border-2"
       style={{
         backgroundColor: "#25D366",
         borderColor: "#1ebe5d",

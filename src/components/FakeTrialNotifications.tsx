@@ -64,7 +64,7 @@ const FakeTrialNotifications = () => {
       setNotif({ id: Date.now(), estab, cidade, tempo: formatTempo(min) });
       markFakeNotifShown();
       clearTimeout(hideTimeout);
-      hideTimeout = setTimeout(() => setNotif(null), 4000);
+      hideTimeout = setTimeout(() => setNotif(null), 12000);
     };
 
     const mostrar = () => _mostrar();
@@ -100,7 +100,7 @@ const FakeTrialNotifications = () => {
   return (
     <div
       key={notif.id}
-      className="fixed bottom-40 left-5 z-50 max-w-xs bg-card border border-border rounded-xl shadow-2xl p-3 flex items-start gap-3 animate-in slide-in-from-left-5 fade-in duration-300"
+      className="fixed top-40 left-0 z-50 max-w-xs bg-card border border-border rounded-xl shadow-2xl p-3 flex items-start gap-3 notif-cross pointer-events-none"
     >
       <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
         <Gift className="w-5 h-5 text-primary" />
