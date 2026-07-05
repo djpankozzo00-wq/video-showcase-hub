@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
+import { useNotifPosition, useNotifSlot, notifSlotStyle } from "@/hooks/useNotifPosition";
 
 
 const FakeWhatsappNotifications = () => {

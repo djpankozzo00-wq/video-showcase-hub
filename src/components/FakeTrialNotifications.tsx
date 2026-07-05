@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
+import { useNotifPosition, useNotifSlot, notifSlotStyle } from "@/hooks/useNotifPosition";
 
 const ESTABELECIMENTOS = [
   "Bar do Tonho", "Restaurante Sabor Mineiro", "Pizzaria Nápoli Real", "Lanchonete do Pedro",
