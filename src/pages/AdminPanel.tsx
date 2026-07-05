@@ -306,6 +306,7 @@ const AdminPanel = () => {
     setSavingNotifPos(false);
   };
 
+  const fetchWhatsapp = async () => {
     const { data } = await supabase
       .from("site_settings")
       .select("value")
