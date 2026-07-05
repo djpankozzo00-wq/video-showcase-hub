@@ -37,6 +37,10 @@ const AdminPanel = () => {
   const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
   const [arrowSize, setArrowSize] = useState<number>(96);
   const [savingArrow, setSavingArrow] = useState(false);
+  const [notifTop, setNotifTop] = useState<number>(96);
+  const [notifSide, setNotifSide] = useState<"left" | "right">("left");
+  const [notifGap, setNotifGap] = useState<number>(12);
+  const [savingNotifPos, setSavingNotifPos] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
