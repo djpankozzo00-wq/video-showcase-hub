@@ -274,7 +274,38 @@ const AdminPanel = () => {
   };
 
 
-  const fetchWhatsapp = async () => {
+  const fetchNotifPosition = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "notif_position")
+      .maybeSingle();
+    if (data?.value) {
+      try {
+        const p = JSON.parse(data.value);
+        if (typeof p.top === "number") setNotifTop(p.top);
+        if (p.side === "left" || p.side === "right") setNotifSide(p.side);
+        if (typeof p.gap === "number") setNotifGap(p.gap);
+      } catch {}
+    }
+  };
+
+  const saveNotifPosition = async (partial?: Partial<{ top: number; side: "left" | "right"; gap: number }>) => {
+    const payload = {
+      top: partial?.top ?? notifTop,
+      side: partial?.side ?? notifSide,
+      gap: partial?.gap ?? notifGap,
+    };
+    setSavingNotifPos(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert([{ key: "notif_position", value: JSON.stringify(payload) }], { onConflict: "key" });
+    if (error) {
+      console.error("notif position save error", error);
+    }
+    setSavingNotifPos(false);
+  };
+
     const { data } = await supabase
       .from("site_settings")
       .select("value")
