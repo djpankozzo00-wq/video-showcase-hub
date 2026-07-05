@@ -71,3 +71,46 @@ export const notifSlotStyle = (pos: NotifPosition, slot: number): React.CSSPrope
   [pos.side]: 0,
   zIndex: 50,
 });
+
+// ---- Gerenciador global de slots (fila dinâmica) ----
+// Cada notificação visível ocupa um slot. Quando some, os demais sobem.
+const activeSlots: string[] = [];
+const slotListeners = new Set<() => void>();
+
+const notifySlotListeners = () => slotListeners.forEach((l) => l());
+
+export const claimNotifSlot = (id: string) => {
+  if (!activeSlots.includes(id)) {
+    activeSlots.push(id);
+    notifySlotListeners();
+  }
+};
+
+export const releaseNotifSlot = (id: string) => {
+  const i = activeSlots.indexOf(id);
+  if (i >= 0) {
+    activeSlots.splice(i, 1);
+    notifySlotListeners();
+  }
+};
+
+export const useNotifSlot = (id: string, active: boolean): number => {
+  const [slot, setSlot] = useState<number>(-1);
+  useEffect(() => {
+    if (!active) {
+      releaseNotifSlot(id);
+      setSlot(-1);
+      return;
+    }
+    claimNotifSlot(id);
+    const update = () => setSlot(activeSlots.indexOf(id));
+    update();
+    slotListeners.add(update);
+    return () => {
+      slotListeners.delete(update);
+      releaseNotifSlot(id);
+    };
+  }, [id, active]);
+  return slot < 0 ? 0 : slot;
+};
+
