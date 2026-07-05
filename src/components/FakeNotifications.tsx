@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
+import { useNotifPosition, useNotifSlot, notifSlotStyle } from "@/hooks/useNotifPosition";
 
 const ESTABELECIMENTOS = [
   "Bar do Zé", "Restaurante Sabor & Arte", "Pizzaria Bella Napoli", "Lanchonete Tio João",
@@ -53,6 +54,8 @@ const formatTempo = (diasAtras: number) => {
 
 const FakeNotifications = () => {
   const [notif, setNotif] = useState<Notif | null>(null);
+  const pos = useNotifPosition();
+  const slot = useNotifSlot("fake-sales", !!notif);
 
   useEffect(() => {
     const usados = new Set<string>();
@@ -108,7 +111,8 @@ const FakeNotifications = () => {
   return (
     <div
       key={notif.id}
-      className="fixed top-24 left-0 z-50 max-w-xs bg-card border border-border rounded-xl shadow-2xl p-3 flex items-start gap-3 notif-cross pointer-events-none"
+      style={notifSlotStyle(pos, slot)}
+      className="max-w-xs bg-card border border-border rounded-xl shadow-2xl p-3 flex items-start gap-3 notif-cross pointer-events-none"
     >
       <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
         <CheckCircle2 className="w-5 h-5 text-primary" />

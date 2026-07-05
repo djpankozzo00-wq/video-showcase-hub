@@ -3,12 +3,15 @@ import { MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { markFakeNotifShown, reserveNextSlot } from "./fakeNotifQueue";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
+import { useNotifPosition, useNotifSlot, notifSlotStyle } from "@/hooks/useNotifPosition";
 
 
 const FakeWhatsappNotifications = () => {
   const [visible, setVisible] = useState(false);
   const [key, setKey] = useState(0);
   const { waUrl } = useWhatsappNumber();
+  const pos = useNotifPosition();
+  const slot = useNotifSlot("fake-wa", visible);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -59,8 +62,9 @@ const FakeWhatsappNotifications = () => {
       href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed top-56 left-0 z-50 max-w-xs rounded-xl shadow-2xl p-3 flex items-start gap-3 notif-cross border-2"
+      className="max-w-xs rounded-xl shadow-2xl p-3 flex items-start gap-3 notif-cross border-2"
       style={{
+        ...notifSlotStyle(pos, slot),
         backgroundColor: "#25D366",
         borderColor: "#1ebe5d",
         color: "#fff",

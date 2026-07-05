@@ -37,6 +37,10 @@ const AdminPanel = () => {
   const [arrowStyle, setArrowStyle] = useState<string>(DEFAULT_ARROW_ID);
   const [arrowSize, setArrowSize] = useState<number>(96);
   const [savingArrow, setSavingArrow] = useState(false);
+  const [notifTop, setNotifTop] = useState<number>(96);
+  const [notifSide, setNotifSide] = useState<"left" | "right">("left");
+  const [notifGap, setNotifGap] = useState<number>(12);
+  const [savingNotifPos, setSavingNotifPos] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
@@ -270,6 +274,38 @@ const AdminPanel = () => {
   };
 
 
+  const fetchNotifPosition = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "notif_position")
+      .maybeSingle();
+    if (data?.value) {
+      try {
+        const p = JSON.parse(data.value);
+        if (typeof p.top === "number") setNotifTop(p.top);
+        if (p.side === "left" || p.side === "right") setNotifSide(p.side);
+        if (typeof p.gap === "number") setNotifGap(p.gap);
+      } catch {}
+    }
+  };
+
+  const saveNotifPosition = async (partial?: Partial<{ top: number; side: "left" | "right"; gap: number }>) => {
+    const payload = {
+      top: partial?.top ?? notifTop,
+      side: partial?.side ?? notifSide,
+      gap: partial?.gap ?? notifGap,
+    };
+    setSavingNotifPos(true);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert([{ key: "notif_position", value: JSON.stringify(payload) }], { onConflict: "key" });
+    if (error) {
+      console.error("notif position save error", error);
+    }
+    setSavingNotifPos(false);
+  };
+
   const fetchWhatsapp = async () => {
     const { data } = await supabase
       .from("site_settings")
@@ -308,6 +344,7 @@ const AdminPanel = () => {
     fetchLocationMode();
     fetchMarquee();
     fetchArrowStyle();
+    fetchNotifPosition();
     ensureArrowStyles();
     fetchWhatsapp();
     loadPinHistory();
@@ -1091,6 +1128,76 @@ const AdminPanel = () => {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Posição das notificações fake */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <MoveDown className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Posição das notificações fake</h2>
+            {savingNotifPos && <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground ml-auto" />}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Ajuste onde as notificações aparecem na tela. Elas ficam enfileiradas (empilhadas) automaticamente quando há mais de uma visível ao mesmo tempo.
+          </p>
+
+          <div className="space-y-2 p-3 rounded-lg bg-background border border-border">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium text-foreground">Distância do topo</label>
+              <span className="text-xs font-mono text-muted-foreground">{notifTop}px</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={600}
+              step={4}
+              value={notifTop}
+              onChange={(e) => setNotifTop(parseInt(e.target.value, 10))}
+              onMouseUp={(e) => saveNotifPosition({ top: parseInt((e.target as HTMLInputElement).value, 10) })}
+              onTouchEnd={(e) => saveNotifPosition({ top: parseInt((e.target as HTMLInputElement).value, 10) })}
+              className="w-full accent-primary"
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground">
+              <span>Topo</span><span>Meio</span><span>Baixo</span>
+            </div>
+          </div>
+
+          <div className="space-y-2 p-3 rounded-lg bg-background border border-border">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-medium text-foreground">Espaço entre notificações</label>
+              <span className="text-xs font-mono text-muted-foreground">{notifGap}px</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={80}
+              step={2}
+              value={notifGap}
+              onChange={(e) => setNotifGap(parseInt(e.target.value, 10))}
+              onMouseUp={(e) => saveNotifPosition({ gap: parseInt((e.target as HTMLInputElement).value, 10) })}
+              onTouchEnd={(e) => saveNotifPosition({ gap: parseInt((e.target as HTMLInputElement).value, 10) })}
+              className="w-full accent-primary"
+            />
+          </div>
+
+          <div className="p-3 rounded-lg bg-background border border-border">
+            <label className="text-xs font-medium text-foreground block mb-2">Lado da tela</label>
+            <div className="grid grid-cols-2 gap-2">
+              {(["left", "right"] as const).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { setNotifSide(s); saveNotifPosition({ side: s }); }}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-all ${
+                    notifSide === s
+                      ? "border-primary bg-primary/10 ring-2 ring-primary text-foreground"
+                      : "border-border bg-background hover:border-primary/50 text-muted-foreground"
+                  }`}
+                >
+                  {s === "left" ? "Esquerda" : "Direita"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
