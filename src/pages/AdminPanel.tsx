@@ -344,6 +344,7 @@ const AdminPanel = () => {
     fetchLocationMode();
     fetchMarquee();
     fetchArrowStyle();
+    fetchNotifPosition();
     ensureArrowStyles();
     fetchWhatsapp();
     loadPinHistory();
