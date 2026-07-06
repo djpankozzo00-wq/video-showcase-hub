@@ -44,6 +44,9 @@ const AdminPanel = () => {
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
+  const [couponEnabled, setCouponEnabled] = useState<boolean>(false);
+  const [couponValue, setCouponValue] = useState<number>(50);
+  const [savingCoupon, setSavingCoupon] = useState(false);
   const [generatedPin, setGeneratedPin] = useState<string>("");
   const [pinCopied, setPinCopied] = useState(false);
   const [copiedPinId, setCopiedPinId] = useState<string>("");
@@ -336,6 +339,43 @@ const AdminPanel = () => {
       setTimeout(() => setWhatsappSaved(false), 2500);
     }
     setSavingWhatsapp(false);
+  };
+
+  const fetchCoupon = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", ["coupon_enabled", "coupon_value"]);
+    (data ?? []).forEach((r: any) => {
+      if (r.key === "coupon_enabled") setCouponEnabled(r.value === "true");
+      else if (r.key === "coupon_value") {
+        const n = parseInt(r.value, 10);
+        if (!isNaN(n)) setCouponValue(n);
+      }
+    });
+  };
+
+  const saveCoupon = async (partial?: { enabled?: boolean; value?: number }) => {
+    const enabled = partial?.enabled ?? couponEnabled;
+    const value = partial?.value ?? couponValue;
+    setSavingCoupon(true);
+    const rows = [
+      { key: "coupon_enabled", value: enabled ? "true" : "false" },
+      { key: "coupon_value", value: String(value) },
+    ];
+    const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
+    if (error) {
+      console.error("coupon save error", error);
+      alert("Não foi possível salvar o cupom.");
+    }
+    setSavingCoupon(false);
+  };
+
+  const generateCoupon = async () => {
+    const opts = [50, 60, 75];
+    const v = opts[Math.floor(Math.random() * opts.length)];
+    setCouponValue(v);
+    await saveCoupon({ value: v });
   };
 
   useEffect(() => {
