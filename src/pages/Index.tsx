@@ -7,6 +7,8 @@ import FakeNotifications from "@/components/FakeNotifications";
 import FakeTrialNotifications from "@/components/FakeTrialNotifications";
 import FakeWhatsappNotifications from "@/components/FakeWhatsappNotifications";
 import CongratsPopup from "@/components/CongratsPopup";
+import CouponButton from "@/components/CouponButton";
+import FloatingBalloons from "@/components/FloatingBalloons";
 import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
 import { AnimatedArrow, DEFAULT_ARROW_ID, ensureArrowStyles } from "@/components/ArrowPresets";
@@ -507,6 +509,8 @@ const Index = () => {
       <FakeNotifications />
       <FakeTrialNotifications />
       <FakeWhatsappNotifications />
+      <FloatingBalloons />
+      <CouponButton />
 
       {/* Floating "Acessar o site" CTA — some quando o botão principal entra na tela */}
       <a
