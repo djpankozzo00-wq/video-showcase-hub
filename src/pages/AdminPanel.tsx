@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle, KeyRound, Copy, MoveDown } from "lucide-react";
+import { Lock, Upload, ExternalLink, ArrowLeft, CheckCircle, Loader2, Trash2, Users, RefreshCw, MousePointerClick, QrCode, BarChart3, RotateCcw, Play, Pause, CheckCircle2, Video, MapPin, X, Wifi, Navigation, MessageCircle, KeyRound, Copy, MoveDown, Gift } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
@@ -44,6 +44,9 @@ const AdminPanel = () => {
   const [whatsappNumber, setWhatsappNumber] = useState("557799927624");
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSaved, setWhatsappSaved] = useState(false);
+  const [couponEnabled, setCouponEnabled] = useState<boolean>(false);
+  const [couponValue, setCouponValue] = useState<number>(50);
+  const [savingCoupon, setSavingCoupon] = useState(false);
   const [generatedPin, setGeneratedPin] = useState<string>("");
   const [pinCopied, setPinCopied] = useState(false);
   const [copiedPinId, setCopiedPinId] = useState<string>("");
@@ -338,6 +341,43 @@ const AdminPanel = () => {
     setSavingWhatsapp(false);
   };
 
+  const fetchCoupon = async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", ["coupon_enabled", "coupon_value"]);
+    (data ?? []).forEach((r: any) => {
+      if (r.key === "coupon_enabled") setCouponEnabled(r.value === "true");
+      else if (r.key === "coupon_value") {
+        const n = parseInt(r.value, 10);
+        if (!isNaN(n)) setCouponValue(n);
+      }
+    });
+  };
+
+  const saveCoupon = async (partial?: { enabled?: boolean; value?: number }) => {
+    const enabled = partial?.enabled ?? couponEnabled;
+    const value = partial?.value ?? couponValue;
+    setSavingCoupon(true);
+    const rows = [
+      { key: "coupon_enabled", value: enabled ? "true" : "false" },
+      { key: "coupon_value", value: String(value) },
+    ];
+    const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
+    if (error) {
+      console.error("coupon save error", error);
+      alert("Não foi possível salvar o cupom.");
+    }
+    setSavingCoupon(false);
+  };
+
+  const generateCoupon = async () => {
+    const opts = [50, 60, 75];
+    const v = opts[Math.floor(Math.random() * opts.length)];
+    setCouponValue(v);
+    await saveCoupon({ value: v });
+  };
+
   useEffect(() => {
     if (!authenticated) return;
     fetchCurrentVideo();
@@ -347,6 +387,7 @@ const AdminPanel = () => {
     fetchNotifPosition();
     ensureArrowStyles();
     fetchWhatsapp();
+    fetchCoupon();
     loadPinHistory();
     fetchLive();
     fetchStats();
@@ -741,6 +782,79 @@ const AdminPanel = () => {
             Disparar agora
           </button>
         </div>
+
+        {/* Cupom premiado */}
+        <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Gift className="w-5 h-5 text-primary" />
+            <h2 className="text-sm font-medium text-foreground">Cupom premiado — botão flutuante</h2>
+            <span className={`ml-auto inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-full font-semibold ${couponEnabled ? "bg-green-500/15 text-green-600" : "bg-muted text-muted-foreground"}`}>
+              <span className={`w-2 h-2 rounded-full ${couponEnabled ? "bg-green-500 animate-pulse" : "bg-muted-foreground"}`} />
+              {couponEnabled ? "Ativo" : "Desativado"}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Gera um cupom aleatório de R$50, R$60 ou R$75 para 15 dias. Quando desativado, o cliente vê "Sem cupons disponíveis no momento".
+          </p>
+
+          <div className="rounded-lg bg-secondary p-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="text-xs text-muted-foreground uppercase tracking-wider">Valor atual</div>
+              <div className="text-3xl font-black text-primary mt-1">R$ {couponValue}</div>
+              <div className="text-[11px] text-muted-foreground mt-1">15 dias de plano</div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={generateCoupon}
+                disabled={savingCoupon}
+                className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-md bg-primary text-primary-foreground hover:brightness-110 transition disabled:opacity-50"
+              >
+                {savingCoupon ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                Gerar aleatório
+              </button>
+              <div className="flex gap-1">
+                {[50, 60, 75].map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => { setCouponValue(v); saveCoupon({ value: v }); }}
+                    className={`text-xs px-2 py-1 rounded-md border transition ${couponValue === v ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-secondary"}`}
+                  >
+                    R${v}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => { const n = !couponEnabled; setCouponEnabled(n); saveCoupon({ enabled: n }); }}
+              className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition ${couponEnabled ? "bg-destructive text-destructive-foreground hover:brightness-110" : "bg-green-600 text-white hover:brightness-110"}`}
+            >
+              {couponEnabled ? "Desativar cupom" : "Ativar cupom"}
+            </button>
+          </div>
+        </div>
+
+        {/* Balões flutuantes */}
+        <div className="bg-card border border-border rounded-xl p-6 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-medium text-foreground">Balões flutuantes de recados</h2>
+            <p className="text-xs text-muted-foreground mt-1">Já aparecem automaticamente pelo site a cada ~2 min. Clique para soltar um balão aleatório agora.</p>
+          </div>
+          <button
+            onClick={async () => {
+              const ch = supabase.channel("balloons-broadcast");
+              await ch.subscribe();
+              await ch.send({ type: "broadcast", event: "show", payload: {} });
+              setTimeout(() => supabase.removeChannel(ch), 500);
+            }}
+            className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-semibold hover:brightness-110 transition whitespace-nowrap"
+          >
+            Soltar balão
+          </button>
+        </div>
+
 
         {/* Histórico de visitas (24h) — tempo real */}
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">

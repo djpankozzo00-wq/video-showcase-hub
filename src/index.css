@@ -122,5 +122,28 @@ display: none !important;
     100% { transform: translateX(-110%); opacity: 0; }
   }
   .notif-cross { animation: notif-cross 12s linear forwards; will-change: transform, opacity; }
+
+  @keyframes coupon-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(255,120,0,0.55), 0 0 0 0 rgba(255,180,0,0.6); }
+    50%      { transform: scale(1.08); box-shadow: 0 10px 30px rgba(255,120,0,0.75), 0 0 0 12px rgba(255,180,0,0); }
+  }
+  .coupon-pulse { animation: coupon-pulse 1.8s ease-in-out infinite; }
+
+  @keyframes balloon-lr {
+    0%   { transform: translateX(-30vw); }
+    100% { transform: translateX(130vw); }
+  }
+  @keyframes balloon-rl {
+    0%   { transform: translateX(130vw); }
+    100% { transform: translateX(-30vw); }
+  }
+  .balloon-float-lr { animation: balloon-lr linear forwards; will-change: transform; }
+  .balloon-float-rl { animation: balloon-rl linear forwards; will-change: transform; }
+
+  @keyframes balloon-bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-10px) rotate(2deg); }
+  }
+  .balloon-bob { animation: balloon-bob 2.6s ease-in-out infinite; }
 }
 
