@@ -387,6 +387,7 @@ const AdminPanel = () => {
     fetchNotifPosition();
     ensureArrowStyles();
     fetchWhatsapp();
+    fetchCoupon();
     loadPinHistory();
     fetchLive();
     fetchStats();
