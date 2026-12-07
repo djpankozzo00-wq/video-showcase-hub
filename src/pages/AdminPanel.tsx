@@ -6,7 +6,7 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianG
 import { ARROW_PRESETS, DEFAULT_ARROW_ID, AnimatedArrow, ensureArrowStyles } from "@/components/ArrowPresets";
 
 const ADMIN_PASSWORD = "031";
-const REDIRECT_URL = "https://comandafacilx.netlify.app/";
+const REDIRECT_URL = "https://main--comandaficilx.netlify.app/";
 
 const AdminPanel = () => {
   const [authenticated, setAuthenticated] = useState(false);
