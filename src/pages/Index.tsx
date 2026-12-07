@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWhatsappNumber } from "@/hooks/useWhatsappNumber";
 import { AnimatedArrow, DEFAULT_ARROW_ID, ensureArrowStyles } from "@/components/ArrowPresets";
 
-const REDIRECT_URL = "https://comandafacilx.netlify.app/";
+const REDIRECT_URL = "https://main--comandaficilx.netlify.app/";
 const APK_URL = "https://www.mediafire.com/file/j62wjx1pzz1uw1o/Comandafacil.apk/file";
 const VIDEO_URL = "/uploads/video-demo.mp4";
 
